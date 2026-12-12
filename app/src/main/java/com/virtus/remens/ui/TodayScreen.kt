@@ -151,6 +151,7 @@ fun TodayScreen(data: AppData, nav: Nav, modifier: Modifier) {
             }
         }
         if (s.cycleOn && s.goal == Goal.PERIMENOPAUSE) item { MenopauseCard(data) { nav.push(Route.Log(today.toString())) } }
+        item { PrayerCard(data) }
         item { PharmacyCard(data) }
         if (s.cycleOn && s.goal != Goal.PREGNANT) item { PatternsCard(data) }
         val dueScreens = com.virtus.remens.domain.Screenings.status(s).filter { it.due }

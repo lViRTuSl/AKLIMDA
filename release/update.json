@@ -1,7 +1,7 @@
 {
-  "versionCode": 12,
-  "versionName": "3.0.1",
+  "versionCode": 13,
+  "versionName": "3.1.0",
   "apk": "ReMeNS.apk",
-  "notes": "Kullanma kılavuzu güncellendi: modlar, gebelik, menopoz, örüntüler, sesle kayıt, ilaç alarmı, eczane, yapay zekâ ile tanıma, etkileşimler, taramalar ve QR rapor.",
-  "notesEn": "User guide updated: modes, pregnancy, menopause, patterns, voice logging, medicine alarm, pharmacy, AI recognition, interactions, screenings and QR report."
+  "notes": "Namaz vakitleri modülü (isteğe bağlı): Diyanet tablosu, 6 saatte bir konum güncelleme, vaktinde ve 15/30 dk önce hatırlatma, alarm sesi; Ramazan'da sahur, imsak ve iftar hatırlatmaları.",
+  "notesEn": "Prayer times module (optional): Diyanet timetable, location update every 6 hours, reminders at time and 15/30 min before, alarm sound; suhoor, imsak and iftar reminders during Ramadan."
 }

@@ -32,6 +32,8 @@ object Scheduler {
     const val K_MED = "MED"
     const val K_MED_SNOOZE = "MED_SNOOZE"
     const val K_APPT = "APPT"
+    const val K_PRAYER = "PRAYER"
+    const val K_PRAYER_LOC = "PRAYER_LOC"
 
     private const val PREFS = "scheduler"
     private const val KEY_CODES = "codes"
@@ -138,6 +140,16 @@ object Scheduler {
         }
         if (s.on(RType.MEDS)) d.meds.forEach { m ->
             MedEngine.next(m, now, info, d)?.let { (at, slot) -> add(medCode(m.id), at, K_MED, mapOf("medId" to m.id, "slot" to slot)) }
+        }
+        if (s.prayerOn) {
+            val days = (0..1L).mapNotNull { com.virtus.remens.prayer.PrayerRepo.day(ctx, LocalDate.now().plusDays(it), s.hijriAdj) }
+            com.virtus.remens.prayer.PrayerPlan.events(s, days, now).forEach { e ->
+                add(e.code, e.at, K_PRAYER, mapOf("pkey" to e.key, "ptype" to e.type, "ptime" to e.time))
+            }
+            // Konum ve Diyanet tablosu 6 saatte bir yenilenir
+            val last = com.virtus.remens.prayer.PrayerRepo.loc(ctx)?.at ?: 0L
+            val at = java.time.Instant.ofEpochMilli(maxOf(last + com.virtus.remens.prayer.PrayerRepo.REFRESH_MS, System.currentTimeMillis() + 60_000))
+            add(299_999, LocalDateTime.ofInstant(at, ZoneId.systemDefault()), K_PRAYER_LOC)
         }
         if (s.on(RType.APPOINTMENT)) d.appointments.forEach { a ->
             val t = try { LocalDateTime.parse(a.time) } catch (e: Exception) { return@forEach }

@@ -1,0 +1,52 @@
+package com.virtus.remens.prayer
+
+import android.annotation.SuppressLint
+import android.app.Notification
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import com.virtus.remens.R
+import com.virtus.remens.data.L.t
+import com.virtus.remens.data.L.tf
+import com.virtus.remens.data.Settings
+import com.virtus.remens.notify.ActionReceiver
+import com.virtus.remens.notify.Notifier
+
+object PrayerNotify {
+    fun name(key: String) = t(when (key) {
+        "imsak" -> "Sabah (İmsak)"; "gunes" -> "Güneş"; "ogle" -> "Öğle"; "ikindi" -> "İkindi"; "aksam" -> "Akşam"; else -> "Yatsı"
+    })
+
+    @SuppressLint("MissingPermission")
+    fun show(ctx: Context, id: Int, s: Settings, key: String, type: String, time: String) {
+        val place = PrayerRepo.loc(ctx)?.place ?: ""
+        val (title, text) = when (type) {
+            "pre" -> "🕌 " + tf("{0} vaktine {1} dk", name(key), s.prayerBefore) to "$time · $place"
+            "sahur" -> "🌙 " + t("Sahur vakti") to tf("İmsaka {0} dk kaldı ({1})", s.sahurLead, time)
+            "imsak" -> "🌙 " + t("İmsak vakti: oruç başladı") to tf("Sabah namazı vakti girdi · {0}", time)
+            "iftar" -> "🍽️ " + t("İftar vakti! Hayırlı iftarlar") to tf("Akşam namazı vakti · {0}", time)
+            "iftarPre" -> "🍽️ " + tf("İftara {0} dk", s.prayerBefore) to "$time · $place"
+            else -> if (key == "gunes") "🌅 " + t("Güneş doğuyor") to tf("Sabah namazının vakti çıkıyor · {0}", time)
+                    else "🕌 " + tf("{0} vakti", name(key)) to "$time · $place"
+        }
+        val alarm = s.prayerAlarm && type != "pre" && type != "iftarPre" && key != "gunes"
+        val mute = PendingIntent.getBroadcast(ctx, id, Intent(ctx, ActionReceiver::class.java).apply {
+            action = "MUTE.$id"; putExtra("act", "MUTE"); putExtra("nid", id)
+        }, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val b = NotificationCompat.Builder(ctx, if (alarm) Notifier.CH_PRAYER else Notifier.CH_PRAYER_INFO)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setContentTitle(title).setContentText(text)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(if (alarm) NotificationCompat.CATEGORY_ALARM else NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setAutoCancel(true)
+            .setContentIntent(Notifier.openApp(ctx, 0, req = 8800))
+            .addAction(0, t("Sustur"), mute)
+            .setTimeoutAfter(if (alarm) 3 * 60_000L else 30 * 60_000L)
+        val n = b.build()
+        if (alarm) n.flags = n.flags or Notification.FLAG_INSISTENT
+        runCatching { NotificationManagerCompat.from(ctx).notify(id, n) }
+    }
+}

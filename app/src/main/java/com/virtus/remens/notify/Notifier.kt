@@ -18,6 +18,8 @@ object Notifier {
     const val CH_CYCLE = "cycle"
     const val CH_HEALTH = "health"
     const val CH_ALERT = "alerts"
+    const val CH_PRAYER = "prayer_alarm"
+    const val CH_PRAYER_INFO = "prayer_info"
 
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)!!
@@ -25,6 +27,12 @@ object Notifier {
         nm.createNotificationChannel(NotificationChannel(CH_CYCLE, t("Döngü hatırlatmaları"), NotificationManager.IMPORTANCE_DEFAULT))
         nm.createNotificationChannel(NotificationChannel(CH_HEALTH, t("Su, hareket, uyku"), NotificationManager.IMPORTANCE_DEFAULT))
         nm.createNotificationChannel(NotificationChannel(CH_ALERT, t("Önemli sağlık uyarıları"), NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel(CH_PRAYER, t("Namaz vakti alarmı"), NotificationManager.IMPORTANCE_HIGH).apply {
+            setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),
+                android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+            enableVibration(true); lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+        })
+        nm.createNotificationChannel(NotificationChannel(CH_PRAYER_INFO, t("Namaz vakti hatırlatmaları"), NotificationManager.IMPORTANCE_HIGH))
     }
 
     fun openApp(ctx: Context, tab: Int = 0, extras: Map<String, String> = emptyMap(), req: Int = tab): PendingIntent {

@@ -211,6 +211,19 @@ object Guide {
             "Turn on Me > Reminders > \"Full-screen alarm-style medicine reminder\" to open a full-screen photo reminder even when locked.",
             "Add the \"Next dose\" and \"Cycle day\" widgets to your home screen (long-press home > Widgets)."
         )),
+        GuideItem("🕌", "Namaz vakitleri ve Ramazan", listOf(
+            "Ben > Namaz vakitleri bölümünün anahtarını aç ve konum iznini ver (istemezsen şehir/ilçe yaz).",
+            "Vakitler Diyanet İşleri tablosundan alınır; internet yoksa Diyanet yöntemiyle telefonda hesaplanır.",
+            "Konum 6 saatte bir güncellenir. Uygulama kapalıyken de güncellensin istersen \"Arka planda da güncelle\"ye dokun.",
+            "Hatırlatmalar: hangi vakitler, vaktinde ve/veya 15–30 dk önce, alarm sesi. \"Alarm sesini seç\" ile kendi ezan kaydını seçebilirsin.",
+            "Ramazan'da sahur (30–90 dk önce), imsak ve iftar hatırlatmaları kendiliğinden başlar."
+        ), "Prayer times and Ramadan", listOf(
+            "Turn on the Me > Prayer times switch and allow location (or type a city/district).",
+            "Times come from the official Diyanet timetable; offline they are calculated on the phone with the Diyanet method.",
+            "Location updates every 6 hours. To update while the app is closed, tap \"Update in background too\".",
+            "Reminders: which prayers, on time and/or 15–30 min before, alarm sound. Use \"Choose alarm sound\" to pick your own adhan recording.",
+            "During Ramadan, suhoor (30–90 min before), imsak and iftar reminders start automatically."
+        )),
         GuideItem("🛒", "Stok, reçete ve eczane", listOf(
             "İlaç ekranında elindeki adedi ve \"Reçete bitişi\" tarihini gir.",
             "Stok veya reçete bitmek üzereyken bildirim gelir; \"Yakın eczane\" ile haritada eczaneleri açarsın.",

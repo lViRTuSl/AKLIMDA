@@ -67,6 +67,21 @@ class AlarmReceiver : BroadcastReceiver() {
             Scheduler.K_BBT -> n(Notifier.CH_CYCLE, "🌡️ " + t("Bazal ateş"), t("Yataktan kalkmadan ateşini ölç ve kaydet."))
             Scheduler.K_SLEEP -> n(Notifier.CH_HEALTH, t("Yatış saati yaklaşıyor"), t("30 dakika içinde ekranları bırakmaya ne dersin?"))
             Scheduler.K_SUMMARY -> Checks.weekly(ctx, pid)
+            Scheduler.K_PRAYER -> {
+                if (!s.prayerOn) return
+                val ptype = intent.getStringExtra("ptype") ?: "on"
+                if (s.gender != "male" && s.prayerSkipPeriod && s.cycleOn && com.virtus.remens.domain.CycleEngine.analyze(d).inPeriod) return
+                com.virtus.remens.prayer.PrayerNotify.show(ctx, code, s, intent.getStringExtra("pkey") ?: "", ptype, intent.getStringExtra("ptime") ?: "")
+            }
+            Scheduler.K_PRAYER_LOC -> {
+                val pr = goAsync()
+                Thread {
+                    runCatching { com.virtus.remens.prayer.PrayerRepo.refresh(ctx) }
+                    Scheduler.rescheduleAll(ctx)
+                    pr.finish()
+                }.start()
+                return
+            }
             Scheduler.K_APPT -> {
                 val a = d.appointments.firstOrNull { it.id == intent.getStringExtra("apptId") } ?: return
                 n(Notifier.CH_CYCLE, "📅 " + tf("Randevu: {0}", a.title), "${t(intent.getStringExtra("when") ?: "")} · ${a.time.replace('T', ' ')} ${a.doctor}".trim(), tab = 4)
