@@ -70,8 +70,10 @@ class AlarmReceiver : BroadcastReceiver() {
             Scheduler.K_PRAYER -> {
                 if (!s.prayerOn) return
                 val ptype = intent.getStringExtra("ptype") ?: "on"
-                if (s.gender != "male" && s.prayerSkipPeriod && s.cycleOn && com.virtus.remens.domain.CycleEngine.analyze(d).inPeriod) return
-                com.virtus.remens.prayer.PrayerNotify.show(ctx, code, s, intent.getStringExtra("pkey") ?: "", ptype, intent.getStringExtra("ptime") ?: "")
+                if (ptype != "test" && s.gender != "male" && s.prayerSkipPeriod && s.cycleOn && com.virtus.remens.domain.CycleEngine.analyze(d).inPeriod) return
+                // Telefon kapalıyken kaçan vakit: 30 dk'dan geç ise sessiz bildirim
+                val late = intent.getStringExtra("pat")?.let { runCatching { java.time.Duration.between(java.time.LocalDateTime.parse(it), java.time.LocalDateTime.now()).toMinutes() }.getOrNull() } ?: 0
+                com.virtus.remens.prayer.PrayerNotify.show(ctx, code, s, intent.getStringExtra("pkey") ?: "", ptype, intent.getStringExtra("ptime") ?: "", late > 30)
             }
             Scheduler.K_PRAYER_LOC -> {
                 val pr = goAsync()

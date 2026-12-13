@@ -22,6 +22,12 @@ Sürüm APK'ları `keystore/remens-release.jks` ile imzalanır; şifreler `keyst
 - `widget/` ana ekran widget'ı, `report/` doktor için PDF raporu
 - `health/` Health Connect, `wear/` saat köprüsü, `scan/` barkod ve metin tanıma, `assistant/`, `importer/`, `edu/`
 
+## 3.1.1
+- Namaz alarmı: `setAlarmClock` (Doze/pil tasarrufundan muaf), ses ön plan hizmetinde alarm akışından çalınır (bildirim kanalı kapalı olsa da), kilit ekranında tam ekran "Sustur" ekranı, titreşim, ses %70'in altındaysa geçici yükseltme, süre 1/3/5/10 dk.
+- Ses seçimi: sistem sesleri veya kendi ses dosyan (ezan kaydı).
+- "Alarm güvenilirliği": bildirim izni, kanal, tam zamanında alarm, pil kısıtlaması, tam ekran izni, alarm ses seviyesi — tek dokunuşla düzeltme; "Test alarmı (10 sn)". Bugün ekranında uyarı.
+- Hızlı açılış (QUICKBOOT) sonrası yeniden kurulum; 30 dk'dan geç kalan vakitte sessiz bildirim.
+
 ## 3.1
 - **Namaz vakitleri (isteğe bağlı):** Ben > Namaz vakitleri (açılır/kapanır). Vakitler Diyanet İşleri resmî tablosundan (ezanvakti.emushaf.net), internet yoksa Diyanet yöntemiyle cihazda hesaplanır (imsak 18°, yatsı 17°, temkinli; test: İstanbul tablosuyla ±1 dk).
 - Konum 6 saatte bir güncellenir (GPS/ağ; istenirse arka plan izni, ya da elle şehir/ilçe). Konumdan Diyanet ilçesi otomatik bulunur.

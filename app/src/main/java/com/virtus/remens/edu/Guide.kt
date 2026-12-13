@@ -215,14 +215,16 @@ object Guide {
             "Ben > Namaz vakitleri bölümünün anahtarını aç ve konum iznini ver (istemezsen şehir/ilçe yaz).",
             "Vakitler Diyanet İşleri tablosundan alınır; internet yoksa Diyanet yöntemiyle telefonda hesaplanır.",
             "Konum 6 saatte bir güncellenir. Uygulama kapalıyken de güncellensin istersen \"Arka planda da güncelle\"ye dokun.",
-            "Hatırlatmalar: hangi vakitler, vaktinde ve/veya 15–30 dk önce, alarm sesi. \"Alarm sesini seç\" ile kendi ezan kaydını seçebilirsin.",
-            "Ramazan'da sahur (30–90 dk önce), imsak ve iftar hatırlatmaları kendiliğinden başlar."
+            "Hatırlatmalar: hangi vakitler, vaktinde ve/veya 15–30 dk önce, alarm sesi ve süresi. \"Dosya\" ile kendi ezan kaydını seçebilirsin.",
+            "Ramazan'da sahur (30–90 dk önce), imsak ve iftar hatırlatmaları kendiliğinden başlar.",
+            "\"Alarm güvenilirliği\" bölümündeki tüm maddeler ✅ olmalı; \"Test alarmı\" ile kilit ekranında dene."
         ), "Prayer times and Ramadan", listOf(
             "Turn on the Me > Prayer times switch and allow location (or type a city/district).",
             "Times come from the official Diyanet timetable; offline they are calculated on the phone with the Diyanet method.",
             "Location updates every 6 hours. To update while the app is closed, tap \"Update in background too\".",
-            "Reminders: which prayers, on time and/or 15–30 min before, alarm sound. Use \"Choose alarm sound\" to pick your own adhan recording.",
-            "During Ramadan, suhoor (30–90 min before), imsak and iftar reminders start automatically."
+            "Reminders: which prayers, on time and/or 15–30 min before, alarm sound and duration. Use \"File\" to pick your own adhan recording.",
+            "During Ramadan, suhoor (30–90 min before), imsak and iftar reminders start automatically.",
+            "All items in \"Alarm reliability\" should be ✅; try \"Test alarm\" on the lock screen."
         )),
         GuideItem("🛒", "Stok, reçete ve eczane", listOf(
             "İlaç ekranında elindeki adedi ve \"Reçete bitişi\" tarihini gir.",

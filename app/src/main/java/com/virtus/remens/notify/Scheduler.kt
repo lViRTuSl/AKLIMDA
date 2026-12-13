@@ -80,6 +80,12 @@ object Scheduler {
         val p = pi(ctx, code, i)
         val t = millis(at)
         try {
+            // Namaz alarmı: "alarm saati" olarak kurulur (Doze/pil tasarrufundan etkilenmez, durum çubuğunda alarm simgesi)
+            if (i.getStringExtra("kind") == K_PRAYER && (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms())) {
+                val show = PendingIntent.getActivity(ctx, 8801, Intent(ctx, com.virtus.remens.ui.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
+                am.setAlarmClock(AlarmManager.AlarmClockInfo(t, show), p)
+                return
+            }
             if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p)
             } else {
@@ -88,6 +94,13 @@ object Scheduler {
         } catch (_: SecurityException) {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p)
         }
+    }
+
+    /** Namaz alarmı testi: 10 sn sonra gerçek alarm yolunu çalıştırır. */
+    fun testPrayer(ctx: Context) {
+        val now = LocalDateTime.now()
+        setAlarm(ctx, 299_998, now.plusSeconds(10), intent(ctx, 299_998, K_PRAYER, mapOf("pid" to Repo.activeId, "pkey" to "ogle", "ptype" to "test",
+            "ptime" to now.plusSeconds(10).toLocalTime().withNano(0).toString().take(5), "pat" to now.plusSeconds(10).toString())))
     }
 
     fun snoozeMed(ctx: Context, pid: String, medId: String, slot: String, minutes: Int, followUp: Boolean = false) {
@@ -144,7 +157,7 @@ object Scheduler {
         if (s.prayerOn) {
             val days = (0..1L).mapNotNull { com.virtus.remens.prayer.PrayerRepo.day(ctx, LocalDate.now().plusDays(it), s.hijriAdj) }
             com.virtus.remens.prayer.PrayerPlan.events(s, days, now).forEach { e ->
-                add(e.code, e.at, K_PRAYER, mapOf("pkey" to e.key, "ptype" to e.type, "ptime" to e.time))
+                add(e.code, e.at, K_PRAYER, mapOf("pkey" to e.key, "ptype" to e.type, "ptime" to e.time, "pat" to e.at.toString()))
             }
             // Konum ve Diyanet tablosu 6 saatte bir yenilenir
             val last = com.virtus.remens.prayer.PrayerRepo.loc(ctx)?.at ?: 0L

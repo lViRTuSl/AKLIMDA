@@ -1,7 +1,7 @@
 {
-  "versionCode": 13,
-  "versionName": "3.1.0",
+  "versionCode": 14,
+  "versionName": "3.1.1",
   "apk": "ReMeNS.apk",
-  "notes": "Namaz vakitleri modülü (isteğe bağlı): Diyanet tablosu, 6 saatte bir konum güncelleme, vaktinde ve 15/30 dk önce hatırlatma, alarm sesi; Ramazan'da sahur, imsak ve iftar hatırlatmaları.",
-  "notesEn": "Prayer times module (optional): Diyanet timetable, location update every 6 hours, reminders at time and 15/30 min before, alarm sound; suhoor, imsak and iftar reminders during Ramadan."
+  "notes": "Namaz alarmı güçlendirildi: alarm saati olarak kurulur (Doze'dan etkilenmez), sesi uygulama kendisi çalar, kilit ekranında tam ekran açılır, ses kısıksa yükseltir; kendi ezan dosyanı seçebilirsin; alarm güvenilirliği kontrolü ve test alarmı.",
+  "notesEn": "Stronger prayer alarm: scheduled as an alarm clock (unaffected by Doze), app plays the sound itself, full-screen on lock screen, raises low volume; pick your own adhan file; alarm reliability check and test alarm."
 }

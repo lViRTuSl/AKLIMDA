@@ -20,7 +20,7 @@ object PrayerNotify {
     })
 
     @SuppressLint("MissingPermission")
-    fun show(ctx: Context, id: Int, s: Settings, key: String, type: String, time: String) {
+    fun show(ctx: Context, id: Int, s: Settings, key: String, type: String, time: String, late: Boolean = false) {
         val place = PrayerRepo.loc(ctx)?.place ?: ""
         val (title, text) = when (type) {
             "pre" -> "🕌 " + tf("{0} vaktine {1} dk", name(key), s.prayerBefore) to "$time · $place"
@@ -28,10 +28,19 @@ object PrayerNotify {
             "imsak" -> "🌙 " + t("İmsak vakti: oruç başladı") to tf("Sabah namazı vakti girdi · {0}", time)
             "iftar" -> "🍽️ " + t("İftar vakti! Hayırlı iftarlar") to tf("Akşam namazı vakti · {0}", time)
             "iftarPre" -> "🍽️ " + tf("İftara {0} dk", s.prayerBefore) to "$time · $place"
+            "test" -> "🕌 " + t("Test alarmı") to t("Namaz alarmı çalışıyor. Sustur ile durdur.")
             else -> if (key == "gunes") "🌅 " + t("Güneş doğuyor") to tf("Sabah namazının vakti çıkıyor · {0}", time)
                     else "🕌 " + tf("{0} vakti", name(key)) to "$time · $place"
         }
-        val alarm = s.prayerAlarm && type != "pre" && type != "iftarPre" && key != "gunes"
+        val alarm = (s.prayerAlarm || type == "test") && type != "pre" && type != "iftarPre" && key != "gunes" && !late
+        // Asıl yol: alarm servisi (kanal ayarından bağımsız ses + tam ekran). Başlatılamazsa bildirim alarmına düş.
+        if (alarm && PrayerAlarmService.start(ctx, title, text, s.prayerSound, s.prayerAlarmMin, s.prayerForceVol)) {
+            val rec = NotificationCompat.Builder(ctx, Notifier.CH_PRAYER_INFO).setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(title).setContentText(text).setSilent(true).setAutoCancel(true)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(Notifier.openApp(ctx, 0, req = 8800)).build()
+            runCatching { NotificationManagerCompat.from(ctx).notify(id, rec) }
+            return
+        }
         val mute = PendingIntent.getBroadcast(ctx, id, Intent(ctx, ActionReceiver::class.java).apply {
             action = "MUTE.$id"; putExtra("act", "MUTE"); putExtra("nid", id)
         }, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

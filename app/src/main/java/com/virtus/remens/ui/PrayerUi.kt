@@ -1,6 +1,7 @@
 package com.virtus.remens.ui
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings as AndroidSettings
@@ -96,6 +97,16 @@ fun PrayerSettings(data: AppData) {
         }
     }
     val bgPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { tick++ }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        @Suppress("DEPRECATION") val u = r.data?.getParcelableExtra<android.net.Uri>(android.media.RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+        if (r.resultCode == android.app.Activity.RESULT_OK) Actions.settings { it.copy(prayerSound = u?.toString() ?: "") }
+    }
+    val fileSound = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
+        if (u != null) {
+            runCatching { ctx.contentResolver.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            Actions.settings { it.copy(prayerSound = u.toString()) }
+        }
+    }
     val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         if (r.values.any { it }) refresh(true) else msg = t("Konum izni verilmedi; şehri elle girebilirsin.")
     }
@@ -103,7 +114,12 @@ fun PrayerSettings(data: AppData) {
     ExpandSection("🕌 " + t("Namaz vakitleri"), trailing = {
         Switch(checked = s.prayerOn, onCheckedChange = { on ->
             Actions.settings { it.copy(prayerOn = on) }
-            if (on) { if (PrayerRepo.hasPermission(ctx)) refresh(false) else perm.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)) }
+            if (on) {
+                val req = mutableListOf<String>()
+                if (!PrayerRepo.hasPermission(ctx)) req += listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
+                if (Build.VERSION.SDK_INT >= 33 && !Reliability.notifPerm(ctx)) req += Manifest.permission.POST_NOTIFICATIONS
+                if (req.isEmpty()) refresh(false) else perm.launch(req.toTypedArray())
+            }
         })
     }) {
         if (!s.prayerOn) { Text(t("Açınca konumuna göre Diyanet vakitleriyle namaz hatırlatması ve alarm kurulur."), style = MaterialTheme.typography.bodySmall); return@ExpandSection }
@@ -155,13 +171,28 @@ fun PrayerSettings(data: AppData) {
             Text(t("Vakitten önce"))
             SingleChips(listOf(0 to t("Kapalı"), 15 to t("15 dk"), 30 to t("30 dk")), s.prayerBefore) { v -> Actions.settings { it.copy(prayerBefore = v) } }
             SwitchRow(t("Alarm sesiyle çal"), s.prayerAlarm, t("Vakit girince alarm sesi çalar (Sustur ile durur)")) { v -> Actions.settings { it.copy(prayerAlarm = v) } }
-            if (Build.VERSION.SDK_INT >= 26) TextButton(onClick = {
-                runCatching { ctx.startActivity(Intent(AndroidSettings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(AndroidSettings.EXTRA_APP_PACKAGE, ctx.packageName).putExtra(AndroidSettings.EXTRA_CHANNEL_ID, Notifier.CH_PRAYER)) }
-            }) { Text("🎵 " + t("Alarm sesini seç (ör. ezan kaydın)")) }
+            if (s.prayerAlarm) {
+                Text(t("Alarm sesi"))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(soundName(ctx, s.prayerSound), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    TextButton(onClick = {
+                        picker.launch(Intent(android.media.RingtoneManager.ACTION_RINGTONE_PICKER)
+                            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TYPE, android.media.RingtoneManager.TYPE_ALARM or android.media.RingtoneManager.TYPE_RINGTONE)
+                            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, s.prayerSound.takeIf { it.isNotBlank() }?.let { android.net.Uri.parse(it) }))
+                    }) { Text("🎵 " + t("Seç")) }
+                    TextButton(onClick = { fileSound.launch(arrayOf("audio/*")) }) { Text("📁 " + t("Dosya")) }
+                }
+                Text(t("Alarm süresi"))
+                SingleChips(listOf(1 to t("1 dk"), 3 to t("3 dk"), 5 to t("5 dk"), 10 to t("10 dk")), s.prayerAlarmMin) { v -> Actions.settings { it.copy(prayerAlarmMin = v) } }
+                SwitchRow(t("Ses kısıksa yükselt"), s.prayerForceVol, t("Alarm sesi %70'in altındaysa çalarken yükseltilir, sonra eski haline döner")) { v -> Actions.settings { it.copy(prayerForceVol = v) } }
+            }
             if (s.gender != "male" && s.cycleOn)
                 SwitchRow(t("Regl günlerinde hatırlatma"), !s.prayerSkipPeriod) { v -> Actions.settings { it.copy(prayerSkipPeriod = !v) } }
         }
 
+        ReliabilityBox(tick) { tick++ }
         SubExpand("🌙 " + t("Ramazan")) {
             SwitchRow(t("Ramazan hatırlatmaları"), s.ramadanOn, t("Yalnızca Ramazan ayında çalışır")) { v -> Actions.settings { it.copy(ramadanOn = v) } }
             if (s.ramadanOn) {
@@ -221,7 +252,81 @@ fun PrayerCard(data: AppData) {
                     Text(if (h > 0) tf("{0} sa {1} dk", h, m) else tf("{0} dk", m), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                 }
                 TimesRow(d, next?.takeIf { it.second.toLocalDate() == d.date }?.first, light = true)
+                if (!Reliability.allOk(ctx)) Text("⚠️ " + t("Alarm çalmayabilir: Ben > Namaz vakitleri > Alarm güvenilirliği bölümünden düzelt."), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
             }
+        }
+    }
+}
+
+fun soundName(ctx: android.content.Context, uri: String): String =
+    if (uri.isBlank()) t("Varsayılan alarm sesi")
+    else runCatching { android.media.RingtoneManager.getRingtone(ctx, android.net.Uri.parse(uri))?.getTitle(ctx) }.getOrNull()
+        ?: runCatching { ctx.contentResolver.query(android.net.Uri.parse(uri), arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null } }.getOrNull()
+        ?: t("Seçili ses")
+
+/** Alarmın kesin çalması için gereken izin/ayar kontrolleri. */
+object Reliability {
+    fun notifPerm(ctx: android.content.Context) = Build.VERSION.SDK_INT < 33 ||
+        androidx.core.content.ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    fun notifOn(ctx: android.content.Context): Boolean {
+        val nm = ctx.getSystemService(android.app.NotificationManager::class.java) ?: return true
+        if (!nm.areNotificationsEnabled()) return false
+        return listOf(Notifier.CH_PRAYER_RING, Notifier.CH_PRAYER_INFO).all { (nm.getNotificationChannel(it)?.importance ?: 4) != android.app.NotificationManager.IMPORTANCE_NONE }
+    }
+    fun exact(ctx: android.content.Context) = Build.VERSION.SDK_INT < 31 || ctx.getSystemService(android.app.AlarmManager::class.java)?.canScheduleExactAlarms() != false
+    fun battery(ctx: android.content.Context) = ctx.getSystemService(android.os.PowerManager::class.java)?.isIgnoringBatteryOptimizations(ctx.packageName) != false
+    fun fullScreen(ctx: android.content.Context) = Build.VERSION.SDK_INT < 34 || ctx.getSystemService(android.app.NotificationManager::class.java)?.canUseFullScreenIntent() != false
+    fun volume(ctx: android.content.Context) = (ctx.getSystemService(android.media.AudioManager::class.java)?.getStreamVolume(android.media.AudioManager.STREAM_ALARM) ?: 1) > 0
+    fun allOk(ctx: android.content.Context) = notifPerm(ctx) && notifOn(ctx) && exact(ctx) && battery(ctx) && fullScreen(ctx)
+}
+
+@Composable
+private fun ReliabilityBox(tick: Int, onChange: () -> Unit) {
+    val ctx = LocalContext.current
+    var r by remember { mutableIntStateOf(0) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycle) {
+        val o = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) r++ }
+        lifecycle.lifecycle.addObserver(o); onDispose { lifecycle.lifecycle.removeObserver(o) }
+    }
+    val notifReq = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { r++; onChange() }
+    fun open(i: Intent) { runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure {
+        runCatching { ctx.startActivity(Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } }
+    val pkg = android.net.Uri.parse("package:" + ctx.packageName)
+    key(r, tick) {
+        val ok = Reliability.allOk(ctx)
+        SubExpand((if (ok) "✅ " else "⚠️ ") + t("Alarm güvenilirliği")) {
+            @Composable fun row(good: Boolean, label: String, fix: () -> Unit) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (good) "✅" else "❌", Modifier.width(30.dp))
+                    Text(label, Modifier.weight(1f))
+                    if (!good) TextButton(onClick = fix) { Text(t("Düzelt")) }
+                }
+            }
+            row(Reliability.notifPerm(ctx), t("Bildirim izni")) {
+                if (Build.VERSION.SDK_INT >= 33) notifReq.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            row(Reliability.notifOn(ctx), t("Namaz bildirim kanalları açık")) {
+                open(Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(AndroidSettings.EXTRA_APP_PACKAGE, ctx.packageName))
+            }
+            row(Reliability.exact(ctx), t("Tam zamanında alarm izni")) {
+                if (Build.VERSION.SDK_INT >= 31) open(Intent(AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg))
+            }
+            row(Reliability.battery(ctx), t("Pil kısıtlaması yok")) {
+                @SuppressLint("BatteryLife") val i = Intent(AndroidSettings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg)
+                open(i)
+            }
+            row(Reliability.fullScreen(ctx), t("Kilit ekranında tam ekran alarm")) {
+                if (Build.VERSION.SDK_INT >= 34) open(Intent(AndroidSettings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg))
+            }
+            row(Reliability.volume(ctx), t("Alarm sesi açık")) {
+                ctx.getSystemService(android.media.AudioManager::class.java)?.adjustStreamVolume(android.media.AudioManager.STREAM_ALARM, android.media.AudioManager.ADJUST_RAISE, android.media.AudioManager.FLAG_SHOW_UI); r++
+            }
+            Text(t("Bazı telefonlarda (Xiaomi, Huawei, Oppo vb.) ayrıca \"Otomatik başlatma\" iznini açman ve uygulamayı son uygulamalarda kilitlemen gerekir."), style = MaterialTheme.typography.labelSmall)
+            Button(onClick = {
+                com.virtus.remens.notify.Scheduler.testPrayer(ctx)
+                android.widget.Toast.makeText(ctx, t("10 saniye içinde test alarmı çalacak. Ekranı kilitleyip deneyebilirsin."), android.widget.Toast.LENGTH_LONG).show()
+            }) { Text("🔔 " + t("Test alarmı (10 sn)")) }
         }
     }
 }
