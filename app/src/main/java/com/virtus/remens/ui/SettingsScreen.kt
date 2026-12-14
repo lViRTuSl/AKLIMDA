@@ -96,7 +96,6 @@ fun SettingsScreen(data: AppData, nav: Nav, modifier: Modifier) {
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         Text(t("Ben"), Modifier.padding(16.dp), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         ModeSelector(data)
-        PrayerSettings(data)
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(onClick = { nav.push(Route.Sub("assistant")) }) { Text(t("Asistan")) }
             FilledTonalButton(onClick = { nav.push(Route.Sub("edu")) }) { Text(t("Bilgi kütüphanesi")) }
@@ -231,7 +230,7 @@ fun SettingsScreen(data: AppData, nav: Nav, modifier: Modifier) {
         }
 
         Section(t("Hakkında")) {
-            Text(t("AKLIMDA 4.0 · ViRTuS"), fontWeight = FontWeight.Medium)
+            Text(t("AKLIMDA 4.1 · ViRTuS"), fontWeight = FontWeight.Medium)
             Text(DISCLAIMER, style = MaterialTheme.typography.bodySmall)
             Text(t("KVKK: Sağlık verilerin özel nitelikli kişisel veridir. AKLIMDA verileri yalnızca cihazında, şifreli olarak saklar; sunucuya göndermez, reklam veya analiz SDK'sı içermez. Verilerini istediğin an yedekleyebilir veya kalıcı olarak silebilirsin."),
                 style = MaterialTheme.typography.bodySmall)

@@ -27,6 +27,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -362,7 +365,10 @@ fun MedEditScreen(data: AppData, id: String?, nav: Nav) {
             if (r == null) return@analyzePhoto
             m = m.copy(strength = m.strength.ifBlank { r.strength }, expiry = m.expiry.ifBlank { r.expiry })
             val code = r.barcode
-            if (code != null) { lookup(code, auto = true); return@analyzePhoto }
+            if (code != null) {
+                lookup(code, auto = true)
+                if (candidates.isNotEmpty()) return@analyzePhoto
+            }
             val local = com.virtus.remens.scan.OnlineLookup.fromText(ctx, r.text)
             if (local.isNotEmpty()) { lookupCode = "📷"; candidates = local; apply(local.first(), keepList = true) }
             if (com.virtus.remens.ai.Nano.ready()) {
@@ -421,56 +427,54 @@ fun MedEditScreen(data: AppData, id: String?, nav: Nav) {
         }
     }) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
-            if (editId == null) Section(t("Hızlı ekle")) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { Scan.barcode(ctx) { c -> if (c != null) lookup(c) } }) { Text(t("Karekod / barkod okut")) }
-                    OutlinedButton(onClick = { camera.launch(camUri) }) { Text(t("Kutu fotoğrafı")) }
-                }
-                if (DrugList.count(ctx) == 0) Text(t("İpucu: Ben > İlaç listesi bölümünden TİTCK listesini yüklersen karekod internetsiz tanınır."), style = MaterialTheme.typography.bodySmall)
-                lookupCode?.let { code ->
-                    Text(tf("Karekod: {0}", code), style = MaterialTheme.typography.bodySmall)
-                    if (candidates.isEmpty() && !geminiBusy) Text(t("Bu karekod için sonuç bulunamadı. Adı elle yazabilir ya da web'de arayabilirsin."))
-                    candidates.forEach { c ->
-                        Card(Modifier.fillMaxWidth().clickable { apply(c) }, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                            Column(Modifier.padding(12.dp)) {
-                                Text(t(c.source), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                                Text(c.name, fontWeight = FontWeight.SemiBold)
-                                val det = listOf(c.ingredient, c.strength, c.form).filter { it.isNotBlank() }.joinToString(" · ")
-                                if (det.isNotBlank()) Text(det, style = MaterialTheme.typography.bodySmall)
-                                if (c.note.isNotBlank()) Text(t(c.note), style = MaterialTheme.typography.labelSmall)
-                                Text(t("Seçmek için dokun"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            val shown = if (photoRemoved) null else photoBmp ?: existingPhoto
+            val busy = ocrBusy || geminiBusy
+            // Tek adım: kutunun fotoğrafı → karekod/barkod + yazı (OCR) + yapay zekâ birlikte; sonuç forma kendiliğinden dolar
+            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (shown != null) androidx.compose.foundation.Image(shown.asImageBitmap(), m.name, Modifier.fillMaxWidth().height(180.dp).clip(MaterialTheme.shapes.large),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                    // Durum: kullanıcıya ne yapacağını tek cümleyle söyle
+                    val (icon, msg) = when {
+                        ocrBusy -> "⏳" to t("Kutu inceleniyor, lütfen bekle…")
+                        geminiBusy -> "🔎" to t("İlaç aranıyor, lütfen bekle…")
+                        autoFilled.isNotEmpty() && m.name.isNotBlank() -> "✅" to tf("Bulundu: {0}. Aşağıda saatleri kontrol edip Kaydet'e dokun.", m.name)
+                        ocr != null && m.name.isBlank() -> "❗" to t("İlaç tanınamadı. Kutuyu daha yakından, ışıkta tekrar çek ya da adını aşağıya yaz.")
+                        lookupCode != null && candidates.isEmpty() && m.name.isBlank() -> "❗" to t("Karekod okundu ama ilaç bulunamadı. Adını aşağıya yaz.")
+                        editId != null -> "📷" to t("Fotoğrafı değiştirmek için dokun.")
+                        else -> "📷" to t("İlacın kutusunun fotoğrafını çek. Karekod ya da ilaç adı görünsün; gerisini ben bulurum.")
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(icon, style = MaterialTheme.typography.headlineMedium)
+                        Spacer(Modifier.width(10.dp))
+                        Text(msg, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    }
+                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    Button(enabled = !busy, onClick = { camera.launch(camUri) }, modifier = Modifier.fillMaxWidth().height(64.dp), shape = MaterialTheme.shapes.large) {
+                        Text("📷  " + if (shown == null) t("Kutunun fotoğrafını çek") else t("Tekrar çek"), style = MaterialTheme.typography.titleMedium)
+                    }
+                    // Birden çok sonuç varsa sade seçenekler
+                    val others = candidates.filter { it.name != m.name }.take(3)
+                    if (others.isNotEmpty() && !busy) {
+                        Text(t("Bu değil mi? Doğru olana dokun:"), style = MaterialTheme.typography.bodyMedium)
+                        others.forEach { c ->
+                            Surface(Modifier.fillMaxWidth().clickable { apply(c, keepList = true) }, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface) {
+                                Column(Modifier.padding(12.dp)) {
+                                    Text(c.name, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge)
+                                    val det = listOf(c.ingredient, c.strength, c.form).filter { it.isNotBlank() }.joinToString(" · ")
+                                    if (det.isNotBlank()) Text(det, style = MaterialTheme.typography.bodySmall)
+                                }
                             }
                         }
                     }
-                    if (geminiBusy) Text(t(if (com.virtus.remens.ai.Nano.ready()) "Cihazdaki yapay zekâ inceliyor…" else "İnternette aranıyor…"), style = MaterialTheme.typography.bodySmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { com.virtus.remens.scan.OnlineLookup.openWebSearch(ctx, code) }) { Text(t("Web'de ara")) }
-                        TextButton(onClick = { lookupCode = null; candidates = emptyList() }) { Text(t("Elle gir")) }
-                    }
-                    if (!com.virtus.remens.scan.OnlineLookup.geminiAvailable())
-                        Text(t("İnternetten otomatik bulma için Ben > Asistan ve yapay zekâ bölümüne Gemini anahtarı gir."), style = MaterialTheme.typography.labelSmall)
-                }
-                if (ocrBusy) Text(t("Fotoğraf inceleniyor: barkod ve ilaç adı aranıyor…"))
-                if (autoFilled.isNotEmpty()) Text("✨ " + tf("Form otomatik dolduruldu ({0}). Kontrol et, gerekirse aşağıdan başka sonucu seç.", t(autoFilled)),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                ocr?.let { r ->
-                    if (!ocrBusy && autoFilled.isEmpty() && !geminiBusy && candidates.isEmpty()) Text(t("Kutudan tanınan ilaç yok; adı elle yaz."), style = MaterialTheme.typography.bodySmall)
+                    if (ocr != null && m.name.isBlank() && !busy)
+                        TextButton(onClick = { Scan.barcode(ctx) { c -> if (c != null) lookup(c, auto = true) } }) { Text("▦ " + t("Sadece karekodu okut")) }
+                    if (shown != null && !busy) TextButton(onClick = { photoBmp = null; photoRemoved = true }) { Text(t("Fotoğrafı kaldır")) }
                 }
             }
-            val shown = if (photoRemoved) null else photoBmp ?: existingPhoto
-            Section(t("Kutu fotoğrafı")) {
-                if (shown != null) {
-                    androidx.compose.foundation.Image(shown.asImageBitmap(), m.name, Modifier.fillMaxWidth().height(200.dp).clip(MaterialTheme.shapes.large),
-                        contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-                    Text(t("Hatırlatma geldiğinde bu fotoğraf gösterilir."), style = MaterialTheme.typography.bodySmall)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { camera.launch(camUri) }) { Text(if (shown == null) "📷 " + t("Fotoğraf çek") else t("Değiştir")) }
-                    if (shown != null) TextButton(onClick = { photoBmp = null; photoRemoved = true }) { Text(t("Fotoğrafı kaldır")) }
-                }
-            }
-            Section(t("İlaç")) {
-                TextF(t("İlacın adı"), m.name) { m = m.copy(name = it); query = it }
+            Section(t("İlacın adı")) {
+                TextF(t("Fotoğraf yerine adını da yazabilirsin"), m.name) { m = m.copy(name = it); query = it }
                 if (editId == null && query.length >= 2) {
                     val sugg = MedDb.search(query).map { com.virtus.remens.scan.DrugCandidate("AKLIMDA listesi", it.name, it.ingredient, "", it.form, it.category) } +
                         com.virtus.remens.scan.OnlineLookup.localByName(ctx, query)
@@ -577,7 +581,6 @@ fun MedEditScreen(data: AppData, id: String?, nav: Nav) {
                 }
                 Section(t("Barkod")) {
                     Text(if (m.barcode.isBlank()) t("Barkod eşlenmedi. Eşlersen kutuyu okutarak dozu işaretleyebilirsin.") else tf("Barkod: {0}", m.barcode), style = MaterialTheme.typography.bodySmall)
-                    OutlinedButton(onClick = { Scan.barcode(ctx) { c -> if (c != null) m = m.copy(barcode = c) } }) { Text(t("Barkod okut")) }
                 }
                 Section(t("Not")) { TextF(t("Not (ör. doktorun talimatı)"), m.notes, singleLine = false) { m = m.copy(notes = it) } }
             }

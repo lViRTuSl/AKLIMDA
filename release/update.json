@@ -1,7 +1,7 @@
 {
-  "versionCode": 16,
-  "versionName": "4.0.1",
+  "versionCode": 17,
+  "versionName": "4.1.0",
   "apk": "AKLIMDA.apk",
-  "notes": "GitHub deposu AKLIMDA adına taşındı; güncelleme ve ilaç listesi adresleri yenilendi.",
-  "notesEn": "GitHub repository moved to AKLIMDA; update and drug list addresses refreshed."
+  "notes": "Yeni Namaz sekmesi: büyük ve okunaklı vakitler, geri sayım, tek dokunuşla alarm. İlaç eklemek artık tek adım: kutunun fotoğrafını çek, gerisini uygulama bulur.",
+  "notesEn": "New Prayer tab: large readable times, countdown, one-tap alarms. Adding a medicine is now one step: photograph the box and the app does the rest."
 }

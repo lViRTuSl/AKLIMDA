@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Mosque
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Medication
@@ -194,7 +195,7 @@ fun LockScreen(data: AppData, onUnlock: () -> Unit) {
 
 @Composable
 fun AppRoot(data: AppData, initialTab: Int) {
-    var tab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 4)) }
+    var tab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 5)) }
     val stack = remember { mutableStateListOf<Route>() }
     val nav = remember { Nav(push = { stack.add(it) }, pop = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }) }
     BackHandler(enabled = stack.isNotEmpty()) { nav.pop() }
@@ -231,13 +232,15 @@ fun AppRoot(data: AppData, initialTab: Int) {
             bottomBar = {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                     val items = listOf(
-                        t("Bugün") to Icons.Default.WaterDrop, t("Takvim") to Icons.Default.CalendarMonth,
-                        t("İlaçlar") to Icons.Default.Medication, t("Analiz") to Icons.Default.BarChart, t("Ben") to Icons.Default.Person
+                        Triple(0, t("Bugün"), Icons.Default.WaterDrop), Triple(1, t("Takvim"), Icons.Default.CalendarMonth),
+                        Triple(2, t("İlaçlar"), Icons.Default.Medication), Triple(5, t("Namaz"), Icons.Default.Mosque),
+                        Triple(3, t("Analiz"), Icons.Default.BarChart), Triple(4, t("Ben"), Icons.Default.Person)
                     )
-                    items.forEachIndexed { i, (label, icon) ->
+                    items.forEach { (i, label, icon) ->
                         // Döngü takibi kapalıyken Takvim sekmesi gizlenir
-                        if (i == 1 && !data.settings.cycleOn) return@forEachIndexed
-                        NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = { Icon(icon, label) }, label = { Text(label) })
+                        if (i == 1 && !data.settings.cycleOn) return@forEach
+                        NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = { Icon(icon, label) },
+                            label = { Text(label, maxLines = 1, style = MaterialTheme.typography.labelMedium) })
                     }
                 }
             },
@@ -255,6 +258,7 @@ fun AppRoot(data: AppData, initialTab: Int) {
                 1 -> CalendarScreen(data, nav, m)
                 2 -> MedsScreen(data, nav, m)
                 3 -> AnalysisScreen(data, m)
+                5 -> PrayerScreen(data, m)
                 else -> SettingsScreen(data, nav, m)
             }
         }

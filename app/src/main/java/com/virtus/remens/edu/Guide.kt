@@ -212,14 +212,14 @@ object Guide {
             "Add the \"Next dose\" and \"Cycle day\" widgets to your home screen (long-press home > Widgets)."
         )),
         GuideItem("🕌", "Namaz vakitleri ve Ramazan", listOf(
-            "Ben > Namaz vakitleri bölümünün anahtarını aç ve konum iznini ver (istemezsen şehir/ilçe yaz).",
+            "Alttaki \"Namaz\" sekmesine dokun, \"Namaz ayarları\" anahtarını aç ve konum iznini ver (istemezsen şehir/ilçe yaz).",
             "Vakitler Diyanet İşleri tablosundan alınır; internet yoksa Diyanet yöntemiyle telefonda hesaplanır.",
             "Konum 6 saatte bir güncellenir. Uygulama kapalıyken de güncellensin istersen \"Arka planda da güncelle\"ye dokun.",
             "Hatırlatmalar: hangi vakitler, vaktinde ve/veya 15–30 dk önce, alarm sesi ve süresi. \"Dosya\" ile kendi ezan kaydını seçebilirsin.",
             "Ramazan'da sahur (30–90 dk önce), imsak ve iftar hatırlatmaları kendiliğinden başlar.",
             "\"Alarm güvenilirliği\" bölümündeki tüm maddeler ✅ olmalı; \"Test alarmı\" ile kilit ekranında dene."
         ), "Prayer times and Ramadan", listOf(
-            "Turn on the Me > Prayer times switch and allow location (or type a city/district).",
+            "Tap the \"Prayer\" tab at the bottom, turn on \"Prayer settings\" and allow location (or type a city/district).",
             "Times come from the official Diyanet timetable; offline they are calculated on the phone with the Diyanet method.",
             "Location updates every 6 hours. To update while the app is closed, tap \"Update in background too\".",
             "Reminders: which prayers, on time and/or 15–30 min before, alarm sound and duration. Use \"File\" to pick your own adhan recording.",
@@ -236,12 +236,12 @@ object Guide {
             "The \"Visit the pharmacy\" card on Today lists what's running low."
         )),
         GuideItem("🤖", "Fotoğraf ve yapay zekâ ile ilaç tanıma", listOf(
-            "İlaç eklerken kutunun fotoğrafını çek; barkod ve yazı okunur, form otomatik dolar.",
+            "İlaç eklerken tek düğmeyle kutunun fotoğrafını çek; karekod, barkod ve yazı birlikte okunur, ilaç bulunup form kendiliğinden dolar.",
             "Telefonunda Gemini Nano varsa tanıma internetsiz, telefonda yapılır (Ben > Asistan ve yapay zekâ).",
             "TİTCK listesinde bulunmayan ilaçta \"Uluslararası kaynakta ara\" ile etken madde ve sınıf bulunur.",
             "Sonucu her zaman kutuyla karşılaştır."
         ), "Recognising medicines with photo and AI", listOf(
-            "When adding a medicine, take a photo of the box; barcode and text are read and the form fills in.",
+            "When adding a medicine, take one photo of the box; code and text are read together and the form fills in automatically.",
             "If your phone has Gemini Nano, recognition runs offline on the phone (Me > Assistant and AI).",
             "For medicines not in the Turkish list, \"Search international source\" finds the ingredient and class.",
             "Always compare the result with the box."

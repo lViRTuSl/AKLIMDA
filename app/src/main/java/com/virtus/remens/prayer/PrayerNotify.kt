@@ -37,7 +37,7 @@ object PrayerNotify {
         if (alarm && PrayerAlarmService.start(ctx, title, text, s.prayerSound, s.prayerAlarmMin, s.prayerForceVol)) {
             val rec = NotificationCompat.Builder(ctx, Notifier.CH_PRAYER_INFO).setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle(title).setContentText(text).setSilent(true).setAutoCancel(true)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(Notifier.openApp(ctx, 0, req = 8800)).build()
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(Notifier.openApp(ctx, 5, req = 8800)).build()
             runCatching { NotificationManagerCompat.from(ctx).notify(id, rec) }
             return
         }
@@ -51,7 +51,7 @@ object PrayerNotify {
             .setCategory(if (alarm) NotificationCompat.CATEGORY_ALARM else NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
-            .setContentIntent(Notifier.openApp(ctx, 0, req = 8800))
+            .setContentIntent(Notifier.openApp(ctx, 5, req = 8800))
             .addAction(0, t("Sustur"), mute)
             .setTimeoutAfter(if (alarm) 3 * 60_000L else 30 * 60_000L)
         val n = b.build()

@@ -24,6 +24,10 @@ Sürüm APK'ları `keystore/remens-release.jks` ile imzalanır; şifreler `keyst
 - `widget/` ana ekran widget'ı, `report/` doktor için PDF raporu
 - `health/` Health Connect, `wear/` saat köprüsü, `scan/` barkod ve metin tanıma, `assistant/`, `importer/`, `edu/`
 
+## 4.1
+- **Namaz sekmesi** (alt menü): büyük sayaç, büyük ve okunaklı vakit satırları, zile dokunarak vakit bazında alarm aç/kapat, "vakitten önce" ve alarm sesi için büyük düğmeler, "Alarmı dene", Ramazan'da imsak/iftar kartı; ayarlar aynı sayfada.
+- **İlaç ekleme tek adım:** "Kutunun fotoğrafını çek" — karekod/barkod, OCR yazı tanıma, TİTCK listesi ve yapay zekâ birlikte çalışır; ekranda ne yapılacağı tek cümleyle yazar, birden çok sonuçta "Bu değil mi?" seçenekleri.
+
 ## 4.0.1
 - GitHub deposu `lViRTuSl/AKLIMDA` oldu; uygulama güncelleme ve TİTCK listesi adresleri yeni depoya alındı (eski adres yönlendirmeyle çalışmaya devam eder).
 
