@@ -3,7 +3,7 @@ build/
 .gradle/
 .kotlin/
 *.apk
-!release/ReMeNS.apk
+!release/AKLIMDA.apk
 *.aab
 # Yerel ayarlar
 local.properties
