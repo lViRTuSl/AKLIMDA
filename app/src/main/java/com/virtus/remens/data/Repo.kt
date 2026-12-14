@@ -49,7 +49,7 @@ object Repo {
         return try {
             json.decodeFromString(AppData.serializer(), Crypto.decrypt(f.readBytes()).decodeToString())
         } catch (e: Exception) {
-            Log.e("ReMeNS", "Veri okunamadı", e)
+            Log.e("AKLIMDA", "Veri okunamadı", e)
             f.renameTo(File(ctx.filesDir, "${f.name}.bad.${System.currentTimeMillis()}"))
             AppData()
         }
@@ -63,12 +63,12 @@ object Repo {
 
     private fun save(id: String, d: AppData) {
         try { writeAtomic(fileOf(id), Crypto.encrypt(json.encodeToString(AppData.serializer(), d).toByteArray())) }
-        catch (e: Exception) { Log.e("ReMeNS", "Kaydedilemedi", e) }
+        catch (e: Exception) { Log.e("AKLIMDA", "Kaydedilemedi", e) }
     }
 
     private fun saveIndex() {
         try { writeAtomic(indexFile, Crypto.encrypt(json.encodeToString(ProfileIndex.serializer(), _profiles.value).toByteArray())) }
-        catch (e: Exception) { Log.e("ReMeNS", "Profil listesi kaydedilemedi", e) }
+        catch (e: Exception) { Log.e("AKLIMDA", "Profil listesi kaydedilemedi", e) }
     }
 
     /** Aktif olmayan profilin verisi (alarm/bildirim için). */
@@ -176,7 +176,7 @@ object Repo {
             updateOf(id) { it.copy(settings = it.settings.copy(lastAutoBackup = System.currentTimeMillis())) }
             true
         } catch (e: Exception) {
-            Log.e("ReMeNS", "Otomatik yedek başarısız", e); false
+            Log.e("AKLIMDA", "Otomatik yedek başarısız", e); false
         }
     }
 

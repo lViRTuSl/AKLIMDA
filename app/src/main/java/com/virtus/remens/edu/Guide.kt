@@ -3,8 +3,8 @@ package com.virtus.remens.edu
 import com.virtus.remens.data.L
 
 data class GuideItem(val icon: String, val trTitle: String, val trSteps: List<String>, val enTitle: String, val enSteps: List<String>) {
-    val title get() = (if (L.en) enTitle else trTitle).replace("ReMeNS", L.brand)
-    val steps get() = (if (L.en) enSteps else trSteps).map { it.replace("ReMeNS", L.brand) }
+    val title get() = (if (L.en) enTitle else trTitle).replace("AKLIMDA", L.brand)
+    val steps get() = (if (L.en) enSteps else trSteps).map { it.replace("AKLIMDA", L.brand) }
 }
 
 /** Uygulama içi kullanma kılavuzu: kısa, adım adım. */
@@ -23,12 +23,12 @@ object Guide {
         )),
         GuideItem("🩸", "Reglimi nasıl kaydederim?", listOf(
             "Regl başladığı gün Bugün ekranında \"Regl başladı\"ya dokun.",
-            "Bittiğinde \"Regl bitti\"ye dokun. Unutursan ReMeNS ertesi gün sorar.",
+            "Bittiğinde \"Regl bitti\"ye dokun. Unutursan AKLIMDA ertesi gün sorar.",
             "Geçmiş bir tarih için Takvim'de güne dokun, \"Regl başladı / bitti\" seç.",
             "Eski kayıtlarını Ben > Sağlık kayıtları > Regl kayıtlarını düzenle bölümünden toplu ekleyebilirsin."
         ), "How do I log my period?", listOf(
             "On the day it starts, tap \"Period started\" on the Today screen.",
-            "Tap \"Period ended\" when it's over. If you forget, ReMeNS asks the next day.",
+            "Tap \"Period ended\" when it's over. If you forget, AKLIMDA asks the next day.",
             "For a past date, tap the day in Calendar and choose \"Period started / ended\".",
             "Add older periods in bulk via Me > Health records > Edit period records."
         )),
@@ -56,13 +56,13 @@ object Guide {
         )),
         GuideItem("💊", "İlaç, vitamin, takviye ekleme", listOf(
             "İlaçlar sekmesinde + düğmesine dokun.",
-            "\"Karekod / barkod okut\"a dokun. ReMeNS TİTCK listesinde ve (Gemini anahtarın varsa) internette arar; çıkan sonuçlardan doğru olanı seç.",
+            "\"Karekod / barkod okut\"a dokun. AKLIMDA TİTCK listesinde ve (Gemini anahtarın varsa) internette arar; çıkan sonuçlardan doğru olanı seç.",
             "Bulunamazsa ilacın adını yaz ve dozunu gir (ör. 1 tablet).",
             "Günde kaç kez alacağını ve kaç gün kullanacağını seç; saatler otomatik ayarlanır.",
             "\"Kaydet\"e dokun. Stok, son kullanma, özel plan gibi ayarlar \"Gelişmiş ayarlar\" altındadır."
         ), "Adding medication, vitamins, supplements", listOf(
             "Tap + in the Meds tab.",
-            "Tap \"Scan QR / barcode\". ReMeNS searches the TİTCK list and (if you have a Gemini key) the internet; pick the right result.",
+            "Tap \"Scan QR / barcode\". AKLIMDA searches the TİTCK list and (if you have a Gemini key) the internet; pick the right result.",
             "If nothing is found, type the medicine name and its dose (e.g. 1 tablet).",
             "Choose how many times a day and for how many days; times are set automatically.",
             "Tap \"Save\". Stock, expiry and special schedules are under \"Advanced settings\"."
@@ -82,12 +82,12 @@ object Guide {
         )),
         GuideItem("🔔", "Bildirimler gelmiyorsa", listOf(
             "Ben > Bildirim izinleri bölümünde bildirimler ve tam zamanlı alarm \"Açık\" olmalı.",
-            "Telefon ayarlarında ReMeNS'i pil optimizasyonundan çıkar (özellikle Xiaomi, Huawei, Samsung).",
+            "Telefon ayarlarında AKLIMDA'yı pil optimizasyonundan çıkar (özellikle Xiaomi, Huawei, Samsung).",
             "Ben > Hatırlatmalar'da ilgili hatırlatmanın açık olduğunu kontrol et.",
             "Telefonu yeniden başlattıktan sonra hatırlatmalar otomatik yeniden kurulur."
         ), "If notifications don't arrive", listOf(
             "In Me > Notification permissions, notifications and exact alarms must be \"On\".",
-            "In phone settings, exclude ReMeNS from battery optimisation (especially Xiaomi, Huawei, Samsung).",
+            "In phone settings, exclude AKLIMDA from battery optimisation (especially Xiaomi, Huawei, Samsung).",
             "Check that the reminder is switched on in Me > Reminders.",
             "Reminders are set up again automatically after a restart."
         )),
@@ -144,13 +144,13 @@ object Guide {
         )),
         GuideItem("💾", "Yedekleme ve telefon değiştirme", listOf(
             "Ben > Yedek ve rapor > Yedek al: bir parola belirle, dosyayı Google Drive'a veya telefona kaydet.",
-            "Otomatik yedeği kur: ReMeNS her hafta aynı dosyanın üzerine şifreli yedek yazar.",
-            "Yeni telefonda ReMeNS'i kur, kurulumu geç, Ben > Yedekten yükle ile dosyayı seç ve parolanı gir.",
+            "Otomatik yedeği kur: AKLIMDA her hafta aynı dosyanın üzerine şifreli yedek yazar.",
+            "Yeni telefonda AKLIMDA'yı kur, kurulumu geç, Ben > Yedekten yükle ile dosyayı seç ve parolanı gir.",
             "Başka uygulamadan geliyorsan Ben > Sağlık kayıtları > Başka uygulamadan içe aktar."
         ), "Backup and changing phones", listOf(
             "Me > Backup and report > Back up: set a password and save the file to Google Drive or your phone.",
-            "Set up automatic backup: ReMeNS writes an encrypted backup over the same file every week.",
-            "On a new phone install ReMeNS, finish setup, then Me > Restore from backup, pick the file and enter your password.",
+            "Set up automatic backup: AKLIMDA writes an encrypted backup over the same file every week.",
+            "On a new phone install AKLIMDA, finish setup, then Me > Restore from backup, pick the file and enter your password.",
             "Coming from another app? Me > Health records > Import from another app."
         )),
         GuideItem("🌗", "Mod seçimi: Döngü, Gebelik, Menopoz", listOf(
@@ -255,11 +255,11 @@ object Guide {
             "Serious risks (bleeding, serotonin, heart rhythm, low blood pressure etc.) appear on Today and Medicines.",
             "Warnings are informational; talk to your doctor or pharmacist before stopping a medicine."
         )),
-        GuideItem("🩺", "Sağlık taramaları (ReMaNS)", listOf(
+        GuideItem("🩺", "Sağlık taramaları (erkek)", listOf(
             "Erkek kullanıcıda Ben > Sağlık kayıtları > Sağlık taramaları bölümüne doğum yılını gir.",
             "Yaşına uygun taramalar (tansiyon, kolesterol, şeker, kolon, PSA) listelenir.",
             "Yaptırınca \"Yaptırdım\" ile tarihini işaretle; zamanı gelince hatırlatılır."
-        ), "Health screenings (ReMaNS)", listOf(
+        ), "Health screenings (men)", listOf(
             "For male users, enter your birth year in Me > Health records > Health screenings.",
             "Age-appropriate screenings (blood pressure, cholesterol, sugar, colon, PSA) are listed.",
             "Mark the date with \"Done\"; you're reminded when it's due again."

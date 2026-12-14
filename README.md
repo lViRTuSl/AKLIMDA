@@ -1,6 +1,8 @@
-# ReMeNS
+# AKLIMDA (eski adı ReMeNS)
 
-**İndir:** [ReMeNS.apk (son sürüm)](release/ReMeNS.apk)
+<img src="release/icon.png" width="96">
+
+**İndir:** [AKLIMDA.apk (son sürüm)](release/AKLIMDA.apk)
 
 Android regl/döngü takibi, ilaç ve takviye hatırlatıcısı, sağlık takibi. Kotlin + Jetpack Compose, minSdk 26, targetSdk 35. Yapımcı: ViRTuS.
 
@@ -21,6 +23,11 @@ Sürüm APK'ları `keystore/remens-release.jks` ile imzalanır; şifreler `keyst
 - `ui/` Bugün, Takvim, Günlük kayıt, İlaçlar, Analiz, Ben (ayarlar, acil kart, randevular, tahliller, yedek, PDF rapor)
 - `widget/` ana ekran widget'ı, `report/` doktor için PDF raporu
 - `health/` Health Connect, `wear/` saat köprüsü, `scan/` barkod ve metin tanıma, `assistant/`, `importer/`, `edu/`
+
+## 4.0
+- Uygulamanın adı **AKLIMDA** oldu (eski adı ReMeNS / ReMaNS). Paket adı ve imza aynı: eski sürümler otomatik güncelleme ile 4.0'a geçer, veriler korunur.
+- Yeni simge: degrade zemin üzerinde onay işaretli zil + bildirim noktası (kadın: pembe-mor, erkek: mavi-turkuaz), Android 13+ tematik simge desteği, yeni bildirim simgesi.
+- İndirme: `release/AKLIMDA.apk`.
 
 ## 3.1.1
 - Namaz alarmı: `setAlarmClock` (Doze/pil tasarrufundan muaf), ses ön plan hizmetinde alarm akışından çalınır (bildirim kanalı kapalı olsa da), kilit ekranında tam ekran "Sustur" ekranı, titreşim, ses %70'in altındaysa geçici yükseltme, süre 1/3/5/10 dk.
@@ -80,12 +87,12 @@ Sürüm APK'ları `keystore/remens-release.jks` ile imzalanır; şifreler `keyst
 ## 2.3
 - 5 tema (Gül, Gün batımı, Okyanus, Lavanta, Gece/koyu) + Sistem; Ben > Görünüm ve ilk kurulumda seçilir. Renkli degrade ana ekran, yuvarlak modern kartlar.
 - TİTCK "Ruhsatlı Beşeri Tıbbi Ürünler Listesi" uygulama tarafından otomatik indirilir (30 günde bir). Ulaşılamazsa GitHub'daki `data/ilac_listesi.tsv` kullanılır; bu dosyayı `.github/workflows/ilac-listesi.yml` her hafta günceller.
-- GitHub'dan otomatik güncelleme: uygulama `release/update.json` dosyasını kontrol eder, yeni sürümde `release/ReMeNS.apk`'yı indirip kurulum ekranını açar.
+- GitHub'dan otomatik güncelleme: uygulama `release/update.json` dosyasını kontrol eder, yeni sürümde `release/AKLIMDA.apk`'yı indirip kurulum ekranını açar.
 
 ### Yeni sürüm yayımlama
 1. `app/build.gradle.kts` içinde `versionCode` ve `versionName`'i artır.
 2. `./gradlew :app:assembleRelease` ile imzalı APK'yı derle (aynı imza anahtarıyla).
-3. APK'yı `release/ReMeNS.apk` olarak kopyala, `release/update.json` içindeki `versionCode`, `versionName` ve notları güncelle, gönder (push).
+3. APK'yı `release/AKLIMDA.apk` olarak kopyala, `release/update.json` içindeki `versionCode`, `versionName` ve notları güncelle, gönder (push).
 
 ## 2.2
 - Hibrit karekod/barkod ile ilaç bulma: cihazdaki TİTCK ilaç listesi (Excel/CSV, Ben > İlaç listesi) + Gemini ile Google Arama (kullanıcının API anahtarı) + "Web'de ara". Sonuçlar kullanıcıya seçenek olarak sunulur.

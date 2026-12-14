@@ -138,7 +138,7 @@ fun Onboarding() {
                                 Column(Modifier.fillMaxSize().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                     Text(p.first, style = MaterialTheme.typography.displaySmall)
                                     Text(p.second, style = MaterialTheme.typography.titleLarge, color = if (male == isMale) androidx.compose.ui.graphics.Color.White else col)
-                                    Text(if (isMale) "ReMaNS" else "ReMeNS", style = MaterialTheme.typography.labelLarge, color = if (male == isMale) androidx.compose.ui.graphics.Color.White else col)
+                                    Text(if (isMale) t("İlaç ve sağlık") else t("Döngü, ilaç ve sağlık"), style = MaterialTheme.typography.labelLarge, color = if (male == isMale) androidx.compose.ui.graphics.Color.White else col)
                                 }
                             }
                         }
@@ -147,7 +147,7 @@ fun Onboarding() {
                          else t("Kadın modunda regl, döngü, gebelik ve menopoz dahil tüm özellikler açıktır."), style = MaterialTheme.typography.bodySmall)
                 }
                 0 -> {
-                    Text(t("ReMeNS'e hoş geldin"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text(t("AKLIMDA'ya hoş geldin"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                     Text(t("Döngü, ilaç, takviye ve sağlık takibin tek yerde. Tüm verin şifrelenerek yalnızca bu cihazda saklanır; hesap gerekmez."))
                     Text(t("Rengini seç"), style = MaterialTheme.typography.titleMedium)
                     ThemePicker(Repo.data.collectAsState().value.settings.theme) { id -> Repo.update { d -> d.copy(settings = d.settings.copy(theme = id)) } }
@@ -170,7 +170,7 @@ fun Onboarding() {
                         SwitchRow(t("Reglim hâlâ devam ediyor"), ongoing) { ongoing = it }
                         Stepper(t("Ortalama döngü süresi"), cycle, 18..60, suffix = t(" gün")) { cycle = it }
                         Stepper(t("Ortalama regl süresi"), period, 2..10, suffix = t(" gün")) { period = it }
-                        Text(t("Bilmiyorsan varsayılanları bırak; ReMeNS kayıtlarından öğrenir."), style = MaterialTheme.typography.bodySmall)
+                        Text(t("Bilmiyorsan varsayılanları bırak; AKLIMDA kayıtlarından öğrenir."), style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 3 -> {

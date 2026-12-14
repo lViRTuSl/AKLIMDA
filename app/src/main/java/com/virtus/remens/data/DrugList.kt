@@ -90,7 +90,7 @@ object DrugList {
     private fun open(url: String): java.net.HttpURLConnection =
         (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
             connectTimeout = 20_000; readTimeout = 120_000; instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "Mozilla/5.0 (Android) ReMeNS")
+            setRequestProperty("User-Agent", "Mozilla/5.0 (Android) AKLIMDA")
         }
 
     /** TİTCK "Ruhsatlı Beşeri Tıbbi Ürünler Listesi" sayfasındaki en güncel Excel'i indirip yükler. */

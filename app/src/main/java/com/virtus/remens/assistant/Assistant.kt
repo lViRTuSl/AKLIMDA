@@ -107,8 +107,8 @@ object Assistant {
         }
     }
 
-    private val sys get() = (if (com.virtus.remens.data.Repo.data.value.settings.cycleOn) "You are the ReMeNS women's health assistant inside a period tracking app. "
-        else "You are the ReMaNS health and medication assistant. ") + "Answer in the user's language (Turkish or English), " +
+    private val sys get() = (if (com.virtus.remens.data.Repo.data.value.settings.cycleOn) "You are the AKLIMDA women's health assistant inside a period tracking app. "
+        else "You are the AKLIMDA health and medication assistant. ") + "Answer in the user's language (Turkish or English), " +
             "briefly and kindly, using the provided anonymous data. You are not a doctor: never diagnose, never prescribe doses; for red flags " +
             "(very heavy bleeding, severe pain, bleeding in pregnancy or after menopause, no period >90 days, fever) advise seeing a doctor. " +
             "Never present calendar predictions as contraception. In emergencies tell them to call 112."

@@ -21,7 +21,7 @@ import java.net.URLEncoder
 
 /** Bir ilaç adayı: hangi kaynaktan geldiği ile birlikte. */
 data class DrugCandidate(
-    val source: String,          // "TİTCK listesi", "İnternet (Gemini)", "ReMeNS listesi"
+    val source: String,          // "TİTCK listesi", "İnternet (Gemini)", "AKLIMDA listesi"
     val name: String,
     val ingredient: String = "",
     val strength: String = "",

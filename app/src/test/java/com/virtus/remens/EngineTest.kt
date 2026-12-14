@@ -156,10 +156,9 @@ class EngineTest {
         val info = CycleEngine.analyze(d, today)
         assertTrue(CycleEngine.alerts(d, info).none { it.key.startsWith("pain-") || it.key.startsWith("late-") })
         L.apply(d.settings)
-        assertEquals("ReMaNS", L.brand)
-        assertEquals("ReMaNS Sağlık Raporu", L.t("ReMeNS Sağlık Raporu"))
+        assertEquals("AKLIMDA", L.brand)
         L.apply(Settings(lang = "tr"))
-        assertEquals("ReMeNS", L.brand)
+        assertEquals("AKLIMDA", L.brand)
     }
 
     @Test fun english() {

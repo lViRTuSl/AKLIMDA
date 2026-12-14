@@ -145,7 +145,7 @@ class MainActivity : FragmentActivity() {
         })
         prompt.authenticate(
             BiometricPrompt.PromptInfo.Builder()
-                .setTitle(t("ReMeNS"))
+                .setTitle(t("AKLIMDA"))
                 .setSubtitle(t("Kilidi aç"))
                 .setNegativeButtonText(t("PIN kullan"))
                 .setAllowedAuthenticators(auth)
@@ -163,7 +163,7 @@ fun LockScreen(data: AppData, onUnlock: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(Icons.Default.WaterDrop, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(12.dp))
-        Text(t("ReMeNS"), fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text(t("AKLIMDA"), fontSize = 28.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(24.dp))
         Text("●".repeat(pin.length).padEnd(4, '○'), fontSize = 28.sp, letterSpacing = 8.sp)
         if (err) Text(t("PIN hatalı"), color = MaterialTheme.colorScheme.error)

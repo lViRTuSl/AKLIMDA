@@ -307,7 +307,7 @@ fun partnerText(d: AppData): String {
     val info = CycleEngine.analyze(d)
     val f = s.partnerFields
     val log = d.logs[LocalDate.now().toString()]
-    val lines = mutableListOf(tf("ReMeNS özeti – {0}", LocalDate.now().long()))
+    val lines = mutableListOf(tf("AKLIMDA özeti – {0}", LocalDate.now().long()))
     if ("period" in f && info.hasData) lines += when {
         info.inPeriod -> tf("Regl {0}. gün.", info.periodDay)
         info.lateDays > 0 -> tf("Regl {0} gün gecikti.", info.lateDays)
@@ -458,7 +458,7 @@ fun UpdateSection(data: AppData) {
 
 fun startUpdate(ctx: android.content.Context, scope: kotlinx.coroutines.CoroutineScope, info: com.virtus.remens.data.Updater.Info, status: (String) -> Unit) {
     if (!com.virtus.remens.data.Updater.canInstall(ctx)) {
-        status(t("Kurulum izni gerekiyor: açılan ekranda ReMeNS için izin ver, sonra tekrar dene."))
+        status(t("Kurulum izni gerekiyor: açılan ekranda AKLIMDA için izin ver, sonra tekrar dene."))
         com.virtus.remens.data.Updater.openInstallPermission(ctx); return
     }
     status(t("İndiriliyor…"))

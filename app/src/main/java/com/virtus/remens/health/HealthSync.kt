@@ -71,7 +71,7 @@ object HealthSync {
         if (HealthPermission.getReadPermission(MenstruationPeriodRecord::class) in got)
             hcPeriods = c.readRecords(ReadRecordsRequest(MenstruationPeriodRecord::class, TimeRangeFilter.between(end.minus(Duration.ofDays(400)), end))).records
 
-        // ReMeNS -> Health Connect (eksik regl kayıtları)
+        // AKLIMDA -> Health Connect (eksik regl kayıtları)
         var written = 0
         val d0 = Repo.data.value
         if (d0.settings.cycleOn && HealthPermission.getWritePermission(MenstruationPeriodRecord::class) in got) {
@@ -99,7 +99,7 @@ object HealthSync {
             sleep.forEach { (k, v) -> edit(k) { if (it.sleepH == null) it.copy(sleepH = (v * 10).roundToInt() / 10.0) else it } }
             weight.forEach { (k, v) -> edit(k) { if (it.weight == null) it.copy(weight = (v * 10).roundToInt() / 10.0) else it } }
             hr.forEach { (k, v) -> edit(k) { it.copy(heartRate = v.average().roundToInt()) } }
-            // Health Connect -> ReMeNS (eksik regl kayıtları)
+            // Health Connect -> AKLIMDA (eksik regl kayıtları)
             val periods = d.periods.toMutableList()
             if (d.settings.cycleOn) hcPeriods.forEach { r ->
                 val st = r.startTime.atZone(zone).toLocalDate()

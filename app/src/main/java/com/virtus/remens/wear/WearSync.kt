@@ -47,7 +47,7 @@ object WearSync {
         val s = d.settings
         val info = CycleEngine.analyze(d)
         val title = when {
-            !s.onboarded -> "ReMeNS"
+            !s.onboarded -> "AKLIMDA"
             s.goal == Goal.PREGNANT -> CycleEngine.pregnancyWeek(d)?.let { tf("{0}. hafta", it.first) } ?: t("Gebelik")
             !info.hasData -> t("Veri yok")
             info.inPeriod -> tf("Regl {0}. gün", info.periodDay)
@@ -71,7 +71,7 @@ object WearSync {
             }.asPutDataRequest().setUrgent()
             Wearable.getDataClient(ctx).putDataItem(req)
         } catch (e: Throwable) {
-            Log.w("ReMeNS", "Wear senkron yok: ${e.message}")
+            Log.w("AKLIMDA", "Wear senkron yok: ${e.message}")
         }
     }
 }

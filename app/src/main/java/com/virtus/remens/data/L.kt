@@ -6,10 +6,9 @@ import java.util.Locale
 object L {
     @Volatile var en: Boolean = false
         private set
-    /** Erkek kullanıcıda uygulama adı ReMaNS olur. */
     @Volatile var male: Boolean = false
         private set
-    val brand: String get() = if (male) "ReMaNS" else "ReMeNS"
+    val brand: String get() = "AKLIMDA"
 
     fun apply(s: Settings) { male = s.gender == "male"; apply(s.lang) }
 
@@ -25,7 +24,7 @@ object L {
 
     fun t(s: String): String {
         val r = if (en) (En.map[s] ?: s) else s
-        return if (male) r.replace("ReMeNS", "ReMaNS") else r
+        return r
     }
 
     fun tf(s: String, vararg args: Any?): String {

@@ -32,7 +32,7 @@ object PdfReport {
             n++
             page = doc.startPage(PdfDocument.PageInfo.Builder(w, h, n).create())
             y = m
-            page!!.canvas.drawText(tf("ReMeNS sağlık raporu · sayfa {0}", n), m, h - 20f, small)
+            page!!.canvas.drawText(tf("AKLIMDA sağlık raporu · sayfa {0}", n), m, h - 20f, small)
         }
 
         fun line(text: String, p: Paint = body, gap: Float = 4f) {
@@ -171,7 +171,7 @@ object PdfReport {
         wr.finish()
 
         val dir = File(ctx.cacheDir, "reports").apply { mkdirs() }
-        val f = File(dir, "ReMeNS_rapor_${today}.pdf")
+        val f = File(dir, "AKLIMDA_rapor_${today}.pdf")
         f.outputStream().use { doc.writeTo(it) }
         doc.close()
         return f

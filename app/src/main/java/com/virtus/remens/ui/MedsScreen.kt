@@ -391,7 +391,7 @@ fun MedEditScreen(data: AppData, id: String?, nav: Nav) {
                     geminiBusy = false
                     if (g != null) { candidates = listOf(g); apply(g, keepList = true) }
                 }
-            } else r.matches.firstOrNull()?.let { mi -> m = m.copy(name = mi.name, ingredient = mi.ingredient, category = mi.category, form = mi.form); autoFilled = "ReMeNS listesi" }
+            } else r.matches.firstOrNull()?.let { mi -> m = m.copy(name = mi.name, ingredient = mi.ingredient, category = mi.category, form = mi.form); autoFilled = "AKLIMDA listesi" }
         }
     }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
@@ -472,7 +472,7 @@ fun MedEditScreen(data: AppData, id: String?, nav: Nav) {
             Section(t("İlaç")) {
                 TextF(t("İlacın adı"), m.name) { m = m.copy(name = it); query = it }
                 if (editId == null && query.length >= 2) {
-                    val sugg = MedDb.search(query).map { com.virtus.remens.scan.DrugCandidate("ReMeNS listesi", it.name, it.ingredient, "", it.form, it.category) } +
+                    val sugg = MedDb.search(query).map { com.virtus.remens.scan.DrugCandidate("AKLIMDA listesi", it.name, it.ingredient, "", it.form, it.category) } +
                         com.virtus.remens.scan.OnlineLookup.localByName(ctx, query)
                     sugg.take(8).forEach { c ->
                         Text("${c.name}  ·  ${t(c.source)}", Modifier.fillMaxWidth().clickable { apply(c); query = "" }.padding(vertical = 4.dp),

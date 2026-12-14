@@ -113,7 +113,7 @@ fun SettingsScreen(data: AppData, nav: Nav, modifier: Modifier) {
         Section(t("Profil ve mod")) {
             TextF(t("Ad"), s.name) { v -> Actions.settings { it.copy(name = v) } }
             Text(t("Kullanıcı"))
-            SingleChips(listOf("female" to "💗 " + t("Kadın") + " · ReMeNS", "male" to "💙 " + t("Erkek") + " · ReMaNS"), s.gender) { g ->
+            SingleChips(listOf("female" to "💗 " + t("Kadın"), "male" to "💙 " + t("Erkek")), s.gender) { g ->
                 Actions.settings { it.copy(gender = g, cycleOn = g == "female") }
                 setLauncher(ctx, g == "male", s.disguised)
             }
@@ -164,7 +164,7 @@ fun SettingsScreen(data: AppData, nav: Nav, modifier: Modifier) {
                     ctx.startActivity(Intent(SysSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}")))
                 }) { Text(t("Alarm iznini ver")) }
             }
-            Text(t("Bazı üreticiler (Xiaomi, Huawei, Samsung) pil tasarrufu için hatırlatmaları durdurabilir. ReMeNS'i pil optimizasyonundan çıkarman önerilir."), style = MaterialTheme.typography.bodySmall)
+            Text(t("Bazı üreticiler (Xiaomi, Huawei, Samsung) pil tasarrufu için hatırlatmaları durdurabilir. AKLIMDA'yı pil optimizasyonundan çıkarman önerilir."), style = MaterialTheme.typography.bodySmall)
         }
 
         Section(t("Hatırlatmalar")) {
@@ -208,7 +208,7 @@ fun SettingsScreen(data: AppData, nav: Nav, modifier: Modifier) {
                 OutlinedButton(onClick = { importLauncher.launch(arrayOf("*/*")) }) { Text(t("Yedekten yükle")) }
             }
             Text(t("Otomatik haftalık yedek"), fontWeight = FontWeight.Medium)
-            Text(t("Bir dosya seç (Google Drive, telefon veya SD kart). ReMeNS her hafta o dosyanın üzerine şifreli yedek yazar."), style = MaterialTheme.typography.bodySmall)
+            Text(t("Bir dosya seç (Google Drive, telefon veya SD kart). AKLIMDA her hafta o dosyanın üzerine şifreli yedek yazar."), style = MaterialTheme.typography.bodySmall)
             if (s.autoBackupUri.isNotBlank()) {
                 Kv(t("Son otomatik yedek"), if (s.lastAutoBackup > 0) java.time.Instant.ofEpochMilli(s.lastAutoBackup).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString() else "-")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -231,9 +231,9 @@ fun SettingsScreen(data: AppData, nav: Nav, modifier: Modifier) {
         }
 
         Section(t("Hakkında")) {
-            Text(t("ReMeNS 3.1 · ViRTuS"), fontWeight = FontWeight.Medium)
+            Text(t("AKLIMDA 4.0 · ViRTuS"), fontWeight = FontWeight.Medium)
             Text(DISCLAIMER, style = MaterialTheme.typography.bodySmall)
-            Text(t("KVKK: Sağlık verilerin özel nitelikli kişisel veridir. ReMeNS verileri yalnızca cihazında, şifreli olarak saklar; sunucuya göndermez, reklam veya analiz SDK'sı içermez. Verilerini istediğin an yedekleyebilir veya kalıcı olarak silebilirsin."),
+            Text(t("KVKK: Sağlık verilerin özel nitelikli kişisel veridir. AKLIMDA verileri yalnızca cihazında, şifreli olarak saklar; sunucuya göndermez, reklam veya analiz SDK'sı içermez. Verilerini istediğin an yedekleyebilir veya kalıcı olarak silebilirsin."),
                 style = MaterialTheme.typography.bodySmall)
             Text(t("Acil durumda 112'yi ara."), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
         }
@@ -277,10 +277,10 @@ fun SettingsScreen(data: AppData, nav: Nav, modifier: Modifier) {
                 TextButton(enabled = password.length >= 6, onClick = {
                     if (mode == "export") {
                         pwMode = null
-                        exportLauncher.launch("ReMeNS_yedek_${LocalDate.now()}.remens")
+                        exportLauncher.launch("AKLIMDA_yedek_${LocalDate.now()}.remens")
                     } else if (mode == "auto") {
                         pwMode = null
-                        autoLauncher.launch("ReMeNS_otomatik_yedek.remens")
+                        autoLauncher.launch("AKLIMDA_otomatik_yedek.remens")
                     } else {
                         val uri = pendingImport
                         try {
@@ -301,7 +301,7 @@ fun SettingsScreen(data: AppData, nav: Nav, modifier: Modifier) {
 
 fun setDisguise(ctx: Context, on: Boolean) = setLauncher(ctx, Repo.data.value.settings.gender == "male", on)
 
-/** Ana ekran simgesi ve adı: kadın → ReMeNS (pembe), erkek → ReMaNS (mavi), kamuflaj → Notlarım. */
+/** Ana ekran simgesi ve adı: kadın → pembe, erkek → mavi zil simgesi, kamuflaj → Notlarım. */
 fun setLauncher(ctx: Context, male: Boolean, disguised: Boolean) {
     val pm = ctx.packageManager
     fun set(name: String, on: Boolean) = pm.setComponentEnabledSetting(ComponentName(ctx, "com.virtus.remens.$name"),

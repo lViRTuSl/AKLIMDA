@@ -20,7 +20,7 @@ object Updater {
     const val BASE = "https://raw.githubusercontent.com/lViRTuSl/ReMeNS/main/release/"
 
     @Serializable
-    data class Info(val versionCode: Int, val versionName: String, val apk: String = "ReMeNS.apk", val notes: String = "", val notesEn: String = "")
+    data class Info(val versionCode: Int, val versionName: String, val apk: String = "AKLIMDA.apk", val notes: String = "", val notesEn: String = "")
 
     private fun get(url: String): HttpURLConnection = (URL(url).openConnection() as HttpURLConnection).apply {
         connectTimeout = 15_000; readTimeout = 120_000; setRequestProperty("Cache-Control", "no-cache")
@@ -35,7 +35,7 @@ object Updater {
 
     fun download(ctx: Context, info: Info, progress: (Int) -> Unit = {}): File {
         val dir = File(ctx.cacheDir, "updates").apply { mkdirs() }
-        val f = File(dir, "ReMeNS-${info.versionName}.apk")
+        val f = File(dir, "AKLIMDA-${info.versionName}.apk")
         val con = get(BASE + info.apk)
         val total = con.contentLength.coerceAtLeast(1)
         con.inputStream.use { inp ->

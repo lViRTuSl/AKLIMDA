@@ -164,4 +164,4 @@ fun Kv(k: String, v: String) {
     }
 }
 
-val DISCLAIMER: String get() = t("ReMeNS tıbbi tanı ve tedavi aracı değildir, doğum kontrol yöntemi olarak kullanılamaz. Tahminler kişisel kayıtlarına dayanır. Sağlık kararların için hekimine veya eczacına danış.")
+val DISCLAIMER: String get() = t("AKLIMDA tıbbi tanı ve tedavi aracı değildir, doğum kontrol yöntemi olarak kullanılamaz. Tahminler kişisel kayıtlarına dayanır. Sağlık kararların için hekimine veya eczacına danış.")

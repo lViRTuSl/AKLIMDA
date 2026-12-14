@@ -1,7 +1,7 @@
 {
-  "versionCode": 14,
-  "versionName": "3.1.1",
-  "apk": "ReMeNS.apk",
-  "notes": "Namaz alarmı güçlendirildi: alarm saati olarak kurulur (Doze'dan etkilenmez), sesi uygulama kendisi çalar, kilit ekranında tam ekran açılır, ses kısıksa yükseltir; kendi ezan dosyanı seçebilirsin; alarm güvenilirliği kontrolü ve test alarmı.",
-  "notesEn": "Stronger prayer alarm: scheduled as an alarm clock (unaffected by Doze), app plays the sound itself, full-screen on lock screen, raises low volume; pick your own adhan file; alarm reliability check and test alarm."
+  "versionCode": 15,
+  "versionName": "4.0.0",
+  "apk": "AKLIMDA.apk",
+  "notes": "Uygulamanın yeni adı AKLIMDA! Yeni zil simgesi; tüm verilerin ve ayarların aynen korunur.",
+  "notesEn": "The app is now called AKLIMDA! New bell icon; all your data and settings are kept."
 }

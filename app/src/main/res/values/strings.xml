@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ReMeNS</string>
-    <string name="app_name_male">ReMaNS</string>
+    <string name="app_name">AKLIMDA</string>
+    <string name="app_name_male">AKLIMDA</string>
     <string name="disguise_name">Notlarım</string>
     <string name="widget_desc">Sonraki regl, faz ve bugünün ilaçları</string>
     <string name="widget_dose_desc">Sıradaki ilaç dozu</string>

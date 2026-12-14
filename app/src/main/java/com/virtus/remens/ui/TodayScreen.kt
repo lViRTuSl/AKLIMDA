@@ -72,7 +72,7 @@ fun TodayScreen(data: AppData, nav: Nav, modifier: Modifier) {
         }
         if (data.logs.size < 3) item {
             Section(t("Yeni misin?"), accent = Pal.follicular) {
-                Text(t("ReMeNS'i birkaç dakikada öğrenmek için kısa kullanma kılavuzuna göz at."), style = MaterialTheme.typography.bodySmall)
+                Text(t("AKLIMDA'yı birkaç dakikada öğrenmek için kısa kullanma kılavuzuna göz at."), style = MaterialTheme.typography.bodySmall)
                 FilledTonalButton(onClick = { nav.push(Route.Sub("guide")) }) { Text(t("Kullanma kılavuzu")) }
             }
         }
