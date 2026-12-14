@@ -24,6 +24,9 @@ Sürüm APK'ları `keystore/remens-release.jks` ile imzalanır; şifreler `keyst
 - `widget/` ana ekran widget'ı, `report/` doktor için PDF raporu
 - `health/` Health Connect, `wear/` saat köprüsü, `scan/` barkod ve metin tanıma, `assistant/`, `importer/`, `edu/`
 
+## 4.0.1
+- GitHub deposu `lViRTuSl/AKLIMDA` oldu; uygulama güncelleme ve TİTCK listesi adresleri yeni depoya alındı (eski adres yönlendirmeyle çalışmaya devam eder).
+
 ## 4.0
 - Uygulamanın adı **AKLIMDA** oldu (eski adı ReMeNS / ReMaNS). Paket adı ve imza aynı: eski sürümler otomatik güncelleme ile 4.0'a geçer, veriler korunur.
 - Yeni simge: degrade zemin üzerinde onay işaretli zil + bildirim noktası (kadın: pembe-mor, erkek: mavi-turkuaz), Android 13+ tematik simge desteği, yeni bildirim simgesi.

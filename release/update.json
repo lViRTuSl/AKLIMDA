@@ -1,7 +1,7 @@
 {
-  "versionCode": 15,
-  "versionName": "4.0.0",
+  "versionCode": 16,
+  "versionName": "4.0.1",
   "apk": "AKLIMDA.apk",
-  "notes": "Uygulamanın yeni adı AKLIMDA! Yeni zil simgesi; tüm verilerin ve ayarların aynen korunur.",
-  "notesEn": "The app is now called AKLIMDA! New bell icon; all your data and settings are kept."
+  "notes": "GitHub deposu AKLIMDA adına taşındı; güncelleme ve ilaç listesi adresleri yenilendi.",
+  "notesEn": "GitHub repository moved to AKLIMDA; update and drug list addresses refreshed."
 }

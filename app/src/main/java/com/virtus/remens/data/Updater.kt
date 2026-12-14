@@ -17,7 +17,7 @@ import java.net.URL
  * ve Android kurulum ekranı açılır (Android, kullanıcı onayı olmadan uygulama kurulmasına izin vermez).
  */
 object Updater {
-    const val BASE = "https://raw.githubusercontent.com/lViRTuSl/ReMeNS/main/release/"
+    const val BASE = "https://raw.githubusercontent.com/lViRTuSl/AKLIMDA/main/release/"
 
     @Serializable
     data class Info(val versionCode: Int, val versionName: String, val apk: String = "AKLIMDA.apk", val notes: String = "", val notesEn: String = "")

@@ -85,7 +85,7 @@ object DrugList {
     }
 
     const val TITCK_PAGE = "https://titck.gov.tr/dinamikmodul/85"
-    const val GITHUB_TSV = "https://raw.githubusercontent.com/lViRTuSl/ReMeNS/main/data/ilac_listesi.tsv"
+    const val GITHUB_TSV = "https://raw.githubusercontent.com/lViRTuSl/AKLIMDA/main/data/ilac_listesi.tsv"
 
     private fun open(url: String): java.net.HttpURLConnection =
         (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
