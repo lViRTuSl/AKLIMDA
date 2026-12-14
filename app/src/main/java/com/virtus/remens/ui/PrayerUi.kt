@@ -57,7 +57,9 @@ fun ExpandSection(title: String, open0: Boolean = false, trailing: @Composable (
             Text(if (open) "▴" else "▾", Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium)
         }
         AnimatedVisibility(open) {
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+            CompositionLocalProvider(LocalNested provides true) {
+                Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+            }
         }
     }
 }

@@ -24,6 +24,11 @@ Sürüm APK'ları `keystore/remens-release.jks` ile imzalanır; şifreler `keyst
 - `widget/` ana ekran widget'ı, `report/` doktor için PDF raporu
 - `health/` Health Connect, `wear/` saat köprüsü, `scan/` barkod ve metin tanıma, `assistant/`, `importer/`, `edu/`
 
+## 4.2
+- **İlaç ekleme sihirbazı:** 1) Kutunun fotoğrafını çek (veya adını yaz) → 2) bulunan ilaçlar büyük kartlarla listelenir, doğru olana dokun → 3) "… eklensin mi?": günde kaç kez (1/2/3/gerektiğinde) ve kaç gün (sürekli/5/7/10/14/30), varsayılan sabah-akşam ve sürekli → "Evet, ekle". Uzun form isteğe bağlı ("Ayrıntılı form" / "Saatleri ayarla").
+- **Ben sayfası sadeleşti:** üstte mod seçimi, Asistan/Bilgi/Kılavuz kutucukları, izin durumu kartı (tek yerden "Düzelt"); ayarlar açılır-kapanır konu grupları: Profil ve döngü, Hatırlatmalar, Sağlık kayıtları, Görünüm ve dil, Asistan ve yapay zekâ, İlaç listesi, Gizlilik, Yedek ve rapor, Güncelleme ve hakkında.
+- Önerilen ayarlar bir kez otomatik açılır: ilaç, stok, randevu ve kırmızı uyarı hatırlatmaları, otomatik güncelleme.
+
 ## 4.1
 - **Namaz sekmesi** (alt menü): büyük sayaç, büyük ve okunaklı vakit satırları, zile dokunarak vakit bazında alarm aç/kapat, "vakitten önce" ve alarm sesi için büyük düğmeler, "Alarmı dene", Ramazan'da imsak/iftar kartı; ayarlar aynı sayfada.
 - **İlaç ekleme tek adım:** "Kutunun fotoğrafını çek" — karekod/barkod, OCR yazı tanıma, TİTCK listesi ve yapay zekâ birlikte çalışır; ekranda ne yapılacağı tek cümleyle yazar, birden çok sonuçta "Bu değil mi?" seçenekleri.

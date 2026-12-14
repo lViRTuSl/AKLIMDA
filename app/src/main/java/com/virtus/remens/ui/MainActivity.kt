@@ -203,6 +203,11 @@ fun AppRoot(data: AppData, initialTab: Int) {
     var updateInfo by remember { mutableStateOf<com.virtus.remens.data.Updater.Info?>(null) }
     androidx.compose.runtime.LaunchedEffect(Repo.activeId) {
         val s = Repo.data.value.settings
+        // Önerilen ayarları bir kez otomatik aç (kritik hatırlatmalar ve otomatik güncelleme)
+        if (!s.recV2) com.virtus.remens.domain.Actions.settings {
+            it.copy(recV2 = true, autoUpdate = true, reminders = it.reminders + listOf(com.virtus.remens.data.RType.MEDS, com.virtus.remens.data.RType.STOCK,
+                com.virtus.remens.data.RType.APPOINTMENT, com.virtus.remens.data.RType.RED_FLAG).associateWith { true })
+        }
         if (s.healthConnect && System.currentTimeMillis() - s.lastHealthSync > 6 * 3_600_000L && com.virtus.remens.health.HealthSync.available(ctx)) {
             runCatching { com.virtus.remens.health.HealthSync.sync(ctx) }
         }

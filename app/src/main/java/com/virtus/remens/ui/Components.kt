@@ -46,8 +46,18 @@ fun LocalDate.long(): String = format(DateTimeFormatter.ofPattern(if (com.virtus
 fun LocalDate.short(): String = format(DateTimeFormatter.ofPattern(if (com.virtus.remens.data.L.en) "MMM d" else "d MMM", TR))
 fun String.toDate(): LocalDate? = try { LocalDate.parse(this) } catch (e: Exception) { null }
 
+/** Açılır grup içindeyken bölümler kart yerine sade başlıklı blok olarak çizilir. */
+val LocalNested = androidx.compose.runtime.compositionLocalOf { false }
+
 @Composable
 fun Section(title: String, modifier: Modifier = Modifier, accent: Color? = null, content: @Composable ColumnScope.() -> Unit) {
+    if (LocalNested.current) {
+        Column(modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (title.isNotEmpty()) Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            content()
+        }
+        return
+    }
     Card(
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
         colors = CardDefaults.cardColors(containerColor = accent?.copy(alpha = 0.12f) ?: MaterialTheme.colorScheme.surfaceContainerLow)

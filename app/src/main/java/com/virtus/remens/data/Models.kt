@@ -144,6 +144,7 @@ data class Settings(
     val prayerSound: String = "",
     val prayerForceVol: Boolean = true,
     val prayerAlarmMin: Int = 3,
+    val recV2: Boolean = false,
     val aiKey: String = "",
     val aiModel: String = "gemini-2.5-flash",
     val autoBackupUri: String = "",

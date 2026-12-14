@@ -236,12 +236,12 @@ object Guide {
             "The \"Visit the pharmacy\" card on Today lists what's running low."
         )),
         GuideItem("🤖", "Fotoğraf ve yapay zekâ ile ilaç tanıma", listOf(
-            "İlaç eklerken tek düğmeyle kutunun fotoğrafını çek; karekod, barkod ve yazı birlikte okunur, ilaç bulunup form kendiliğinden dolar.",
+            "İlaçlar > İlaç ekle > \"Kutunun fotoğrafını çek\". Bulunan ilaçlar listelenir; doğru olana dokun, \"Günde kaç kez?\" ve \"Kaç gün?\" sorularını cevapla, \"Evet, ekle\"ye bas (dokunmazsan sabah-akşam, sürekli olarak eklenir).",
             "Telefonunda Gemini Nano varsa tanıma internetsiz, telefonda yapılır (Ben > Asistan ve yapay zekâ).",
             "TİTCK listesinde bulunmayan ilaçta \"Uluslararası kaynakta ara\" ile etken madde ve sınıf bulunur.",
             "Sonucu her zaman kutuyla karşılaştır."
         ), "Recognising medicines with photo and AI", listOf(
-            "When adding a medicine, take one photo of the box; code and text are read together and the form fills in automatically.",
+            "Medicines > Add medicine > \"Take a photo of the box\". Tap the right medicine, answer \"How many times a day?\" and \"For how many days?\", then \"Yes, add\" (default: morning and evening, ongoing).",
             "If your phone has Gemini Nano, recognition runs offline on the phone (Me > Assistant and AI).",
             "For medicines not in the Turkish list, \"Search international source\" finds the ingredient and class.",
             "Always compare the result with the box."

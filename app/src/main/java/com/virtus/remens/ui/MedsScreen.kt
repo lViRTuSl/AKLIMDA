@@ -28,6 +28,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Scaffold
@@ -415,6 +421,128 @@ fun MedEditScreen(data: AppData, id: String?, nav: Nav) {
     val info = MedDb.infoFor(m)
     val freq = when { m.type == ScheduleType.PRN -> 0; m.type == ScheduleType.DAILY && m.times.size in 1..3 -> m.times.size; else -> -1 }
     val valid = m.name.isNotBlank() && (m.type == ScheduleType.PRN || m.times.isNotEmpty())
+
+    // ---------- Yeni ilaç: sade sihirbaz (fotoğraf → seç → günde kaç kez / kaç gün → kaydet) ----------
+    var step by remember(id) { mutableStateOf(if (editId == null) "scan" else "form") }
+    var chosenTimes by remember { mutableIntStateOf(2) }       // 0 = gerektiğinde
+    var chosenDays by remember { mutableIntStateOf(0) }        // 0 = sürekli
+    fun saveQuick() {
+        val med = m.copy(
+            type = if (chosenTimes == 0) ScheduleType.PRN else ScheduleType.DAILY,
+            times = if (chosenTimes == 0) emptyList() else defTimes[chosenTimes] ?: defTimes[2]!!,
+            courseDays = chosenDays, stock = stockText.toIntOrNull() ?: -1,
+            startDate = m.startDate.ifBlank { LocalDate.now().toString() })
+        Actions.saveMed(med)
+        photoBmp?.let { b -> Thread { com.virtus.remens.data.MedPhoto.save(ctx.applicationContext, med.id, b) }.start() }
+        Toast.makeText(ctx, tf("{0} eklendi", med.name), Toast.LENGTH_SHORT).show()
+        nav.pop()
+    }
+    if (editId == null && step != "form") {
+        val busy = ocrBusy || geminiBusy
+        val found = candidates.ifEmpty {
+            if (m.name.isNotBlank() && autoFilled.isNotEmpty()) listOf(com.virtus.remens.scan.DrugCandidate(autoFilled, m.name, m.ingredient, m.strength, m.form, m.category, atc = m.atc)) else emptyList()
+        }.distinctBy { it.name.uppercase() }
+        Scaffold(topBar = { BackBar(if (step == "ask") t("Nasıl kullanacaksın?") else t("İlaç ekle"), { if (step == "ask") step = "scan" else nav.pop() }) {} }) { pad ->
+            Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (step == "scan") {
+                    val shown = photoBmp
+                    Surface(onClick = { if (!busy) camera.launch(camUri) }, Modifier.fillMaxWidth().height(if (shown == null) 150.dp else 190.dp),
+                        shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primary) {
+                        if (shown != null) Box {
+                            androidx.compose.foundation.Image(shown.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                            Surface(Modifier.align(Alignment.BottomCenter).padding(10.dp), shape = MaterialTheme.shapes.large, color = Color.Black.copy(alpha = 0.55f)) {
+                                Text("📷 " + t("Tekrar çek"), Modifier.padding(horizontal = 16.dp, vertical = 8.dp), color = Color.White, style = MaterialTheme.typography.titleMedium)
+                            }
+                        } else Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            Text("📷", style = MaterialTheme.typography.displaySmall)
+                            Text(t("Kutunun fotoğrafını çek"), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    // Ne yapılacağını tek cümleyle söyle
+                    val msg = when {
+                        ocrBusy -> "⏳ " + t("Kutu inceleniyor, lütfen bekle…")
+                        geminiBusy && found.isEmpty() -> "🔎 " + t("İlaç aranıyor, lütfen bekle…")
+                        found.isNotEmpty() -> "👇 " + t("Bulunan ilaçlar aşağıda. Doğru olana dokun.")
+                        ocr != null || lookupCode != null -> "❗ " + t("İlaç bulunamadı. Daha yakından, ışıkta tekrar çek ya da adını aşağıya yaz.")
+                        else -> "ℹ️ " + t("Karekod ya da ilacın adı görünecek şekilde çek. Gerisini ben bulurum.")
+                    }
+                    Text(msg, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    found.take(5).forEach { c ->
+                        Surface(onClick = { apply(c, keepList = true); step = "ask" }, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.secondaryContainer) {
+                            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(c.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                    val det = listOf(c.ingredient, c.strength, c.form).filter { it.isNotBlank() }.joinToString(" · ")
+                                    if (det.isNotBlank()) Text(det, style = MaterialTheme.typography.bodyLarge)
+                                }
+                                Text(t("Seç") + " ›", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    HorizontalDivider()
+                    Text(t("veya ilacın adını yaz"), style = MaterialTheme.typography.titleMedium)
+                    OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, textStyle = MaterialTheme.typography.titleLarge,
+                        placeholder = { Text(t("ör. Parol")) })
+                    if (query.length >= 2) {
+                        val sugg = (MedDb.search(query).map { com.virtus.remens.scan.DrugCandidate("AKLIMDA listesi", it.name, it.ingredient, "", it.form, it.category) } +
+                            com.virtus.remens.scan.OnlineLookup.localByName(ctx, query)).distinctBy { it.name.uppercase() }.take(6)
+                        sugg.forEach { c ->
+                            Surface(onClick = { apply(c); query = ""; step = "ask" }, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                                Text(c.name, Modifier.padding(14.dp), style = MaterialTheme.typography.titleMedium)
+                            }
+                        }
+                        Button(onClick = { m = m.copy(name = query.trim()); query = ""; step = "ask" }, Modifier.fillMaxWidth().height(56.dp)) {
+                            Text(tf("\"{0}\" adıyla ekle", query.trim()), style = MaterialTheme.typography.titleMedium)
+                        }
+                    }
+                    TextButton(onClick = { step = "form" }) { Text(t("Ayrıntılı form ile ekle")) }
+                } else {
+                    // Adım 2: eklensin mi + günde kaç kez + kaç gün
+                    photoBmp?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxWidth().height(150.dp).clip(MaterialTheme.shapes.large), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
+                    Text(tf("{0} eklensin mi?", m.name), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    val det = listOf(m.ingredient, m.strength, m.form).filter { it.isNotBlank() }.joinToString(" · ")
+                    if (det.isNotBlank()) Text(det, style = MaterialTheme.typography.bodyLarge)
+                    @Composable fun bigChoices(title: String, opts: List<Pair<Int, String>>, sel: Int, onSel: (Int) -> Unit) {
+                        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        opts.chunked(3).forEach { row ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                row.forEach { (v, l) ->
+                                    val on = v == sel
+                                    Surface(onClick = { onSel(v) }, Modifier.weight(1f).height(60.dp), shape = MaterialTheme.shapes.large,
+                                        color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(l, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                                                color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
+                                        }
+                                    }
+                                }
+                                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                            }
+                        }
+                    }
+                    bigChoices(t("Günde kaç kez?"), listOf(1 to t("1 kez"), 2 to t("2 kez"), 3 to t("3 kez"), 0 to t("Gerektiğinde")), chosenTimes) { chosenTimes = it }
+                    if (chosenTimes > 0) Text((defTimes[chosenTimes] ?: emptyList()).joinToString(" · ") { "⏰ $it" }, style = MaterialTheme.typography.titleMedium)
+                    bigChoices(t("Kaç gün kullanacaksın?"), listOf(0 to t("Sürekli"), 5 to t("5 gün"), 7 to t("7 gün"), 10 to t("10 gün"), 14 to t("14 gün"), 30 to t("30 gün")), chosenDays) { chosenDays = it }
+                    Button(onClick = { saveQuick() }, Modifier.fillMaxWidth().height(64.dp), shape = MaterialTheme.shapes.large) {
+                        Text("✅ " + t("Evet, ekle"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { step = "scan" }, Modifier.weight(1f).height(52.dp)) { Text(t("Hayır, başka seç")) }
+                        OutlinedButton(onClick = {
+                            m = m.copy(type = if (chosenTimes == 0) ScheduleType.PRN else ScheduleType.DAILY,
+                                times = if (chosenTimes == 0) emptyList() else defTimes[chosenTimes] ?: m.times, courseDays = chosenDays)
+                            step = "form"
+                        }, Modifier.weight(1f).height(52.dp)) { Text(t("Saatleri ayarla")) }
+                    }
+                    warnings.forEach { AlertCard(it.level, it.title, it.text) }
+                }
+            }
+        }
+        return
+    }
 
     Scaffold(topBar = {
         BackBar(if (editId == null) t("İlaç / takviye ekle") else t("Düzenle"), nav.pop) {

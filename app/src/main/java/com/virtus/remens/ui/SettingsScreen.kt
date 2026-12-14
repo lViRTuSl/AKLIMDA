@@ -24,6 +24,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -94,147 +97,167 @@ fun SettingsScreen(data: AppData, nav: Nav, modifier: Modifier) {
     }
 
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        Text(t("Ben"), Modifier.padding(16.dp), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(t("Ben"), Modifier.padding(16.dp), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         ModeSelector(data)
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = { nav.push(Route.Sub("assistant")) }) { Text(t("Asistan")) }
-            FilledTonalButton(onClick = { nav.push(Route.Sub("edu")) }) { Text(t("Bilgi kütüphanesi")) }
-        }
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = { nav.push(Route.Sub("guide")) }) { Text(t("Kullanma kılavuzu")) }
-        }
-        Section(t("Görünüm")) {
-            Text(t("Tema"), style = MaterialTheme.typography.labelLarge)
-            ThemePicker(s.theme) { id -> Actions.settings { it.copy(theme = id) } }
-        }
-        ProfilesSection(nav)
-
-        Section(t("Profil ve mod")) {
-            TextF(t("Ad"), s.name) { v -> Actions.settings { it.copy(name = v) } }
-            Text(t("Kullanıcı"))
-            SingleChips(listOf("female" to "💗 " + t("Kadın"), "male" to "💙 " + t("Erkek")), s.gender) { g ->
-                Actions.settings { it.copy(gender = g, cycleOn = g == "female") }
-                setLauncher(ctx, g == "male", s.disguised)
-            }
-            SwitchRow(t("Regl / döngü takibi"), s.cycleOn, t("Kapalıyken regl, döngü ve doğurganlık özellikleri gizlenir")) { on -> Actions.settings { it.copy(cycleOn = on) } }
-            if (s.cycleOn) {
-            Text(t("Mod"))
-            SingleChips(Goal.entries.map { it to it.label }, s.goal) { g -> Actions.settings { it.copy(goal = g) } }
-            if (s.goal == Goal.PREGNANT) DateButton(t("Son adet tarihi"), s.pregnancyStart.toDate(), max = LocalDate.now()) { d -> Actions.settings { it.copy(pregnancyStart = d.toString()) } }
-            Stepper(t("Varsayılan döngü"), s.avgCycle, 18..60, suffix = t(" gün")) { v -> Actions.settings { it.copy(avgCycle = v) } }
-            Stepper(t("Varsayılan regl süresi"), s.avgPeriod, 2..10, suffix = t(" gün")) { v -> Actions.settings { it.copy(avgPeriod = v) } }
-            Stepper(t("Luteal faz"), s.luteal, 9..17, suffix = t(" gün")) { v -> Actions.settings { it.copy(luteal = v) } }
-            }
-            DateButton(if (s.gender == "male") t("Son genel sağlık kontrolü") else t("Son jinekolog kontrolü"), s.lastGyneco.toDate(), max = LocalDate.now()) { d -> Actions.settings { it.copy(lastGyneco = d.toString()) } }
-            var allergyText by remember(s.allergies) { mutableStateOf(s.allergies.joinToString(", ")) }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextF(t("Alerjiler (virgülle)"), allergyText, Modifier.weight(1f)) { allergyText = it }
-                TextButton(onClick = { Actions.settings { it.copy(allergies = allergyText.split(',').map { x -> x.trim() }.filter { x -> x.isNotEmpty() }) } }) { Text(t("Kaydet")) }
+        // Hızlı erişim: büyük kutucuklar
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            listOf(Triple("💬", t("Asistan"), "assistant"), Triple("📚", t("Bilgi"), "edu"), Triple("📖", t("Kılavuz"), "guide")).forEach { (ic, l, r) ->
+                Surface(onClick = { nav.push(Route.Sub(r)) }, Modifier.weight(1f).height(84.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Text(ic, style = MaterialTheme.typography.headlineSmall)
+                        Text(l, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    }
+                }
             }
         }
-
-        Section(t("Modüller")) {
-            Module.entries.forEach { m -> SwitchRow(m.label, s.has(m)) { on -> Actions.settings { it.copy(modules = if (on) it.modules + m else it.modules - m) } } }
-        }
-
-        HealthConnectSection(data)
-        PartnerSection(data)
-        AssistantSettings(data)
-        LanguageSection(data)
-        DrugListSection()
-        UpdateSection(data)
-        Section(t("Sağlık kayıtları")) {
-            listOf("emergency" to t("Acil durum kartı"), "appointments" to t("Doktor ve randevular"), "labs" to t("Tahliller"), "periods" to t("Regl kayıtlarını düzenle"), "import" to t("Başka uygulamadan içe aktar"))
-                .let { l -> if (s.gender == "male") listOf("screening" to t("Sağlık taramaları")) + l.filter { it.first != "periods" || s.cycleOn } else l }
-                .forEach { (k, label) -> Text(label, Modifier.fillMaxWidth().clickable { nav.push(Route.Sub(k)) }.padding(vertical = 10.dp), color = MaterialTheme.colorScheme.primary) }
-        }
-
-        Section(t("Bildirim izinleri")) {
-            val notifOn = NotificationManagerCompat.from(ctx).areNotificationsEnabled()
-            Kv(t("Bildirimler"), if (notifOn) t("Açık") else t("Kapalı"))
-            if (!notifOn) FilledTonalButton(onClick = {
-                ctx.startActivity(Intent(SysSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(SysSettings.EXTRA_APP_PACKAGE, ctx.packageName))
-            }) { Text(t("Bildirimleri aç")) }
-            if (Build.VERSION.SDK_INT >= 31) {
-                val am = ctx.getSystemService(AlarmManager::class.java)!!
-                val exact = am.canScheduleExactAlarms()
-                Kv(t("Tam zamanlı alarm"), if (exact) t("İzinli") else t("Kapalı (ilaç hatırlatmaları gecikebilir)"))
-                if (!exact) FilledTonalButton(onClick = {
-                    ctx.startActivity(Intent(SysSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}")))
-                }) { Text(t("Alarm iznini ver")) }
-            }
-            Text(t("Bazı üreticiler (Xiaomi, Huawei, Samsung) pil tasarrufu için hatırlatmaları durdurabilir. AKLIMDA'yı pil optimizasyonundan çıkarman önerilir."), style = MaterialTheme.typography.bodySmall)
-        }
-
-        Section(t("Hatırlatmalar")) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TimeButton(t("Uyanış"), s.wake) { v -> Actions.settings { it.copy(wake = v) } }
-                TimeButton(t("Yatış"), s.sleep) { v -> Actions.settings { it.copy(sleep = v) } }
-            }
-            TimeButton(t("Günlük kayıt saati"), s.dailyLogTime) { v -> Actions.settings { it.copy(dailyLogTime = v) } }
-            Stepper(t("Regl yaklaşıyor (kaç gün önce)"), s.periodSoonDays, 1..7, suffix = t(" gün")) { v -> Actions.settings { it.copy(periodSoonDays = v) } }
-            Stepper(t("Ped/tampon hatırlatma"), s.tamponHours, 2..8, suffix = t(" sa")) { v -> Actions.settings { it.copy(tamponHours = v) } }
-            Stepper(t("İlaç erteleme"), s.snoozeMin, 5..60, step = 5, suffix = t(" dk")) { v -> Actions.settings { it.copy(snoozeMin = v) } }
-            SwitchRow(t("Alarm gibi tam ekran ilaç hatırlatması"), s.medAlarm, t("Ekran kilitliyken de fotoğraflı hatırlatma açılır; Aldım/Ertele/Atla tek dokunuş")) { on -> Actions.settings { it.copy(medAlarm = on) } }
-            if (s.has(Module.WATER)) {
-                Stepper(t("Su hedefi"), s.waterGoal, 1000..4000, step = 250, suffix = t(" ml")) { v -> Actions.settings { it.copy(waterGoal = v) } }
-                Stepper(t("Bardak"), s.waterStep, 100..750, step = 50, suffix = t(" ml")) { v -> Actions.settings { it.copy(waterStep = v) } }
-                Stepper(t("Su hatırlatma aralığı"), s.waterEveryH, 1..4, suffix = t(" sa")) { v -> Actions.settings { it.copy(waterEveryH = v) } }
-            }
-            if (s.has(Module.EXERCISE)) Stepper(t("Hareket hatırlatma aralığı"), s.moveEveryH, 1..4, suffix = t(" sa")) { v -> Actions.settings { it.copy(moveEveryH = v) } }
-            val cycleTypes = setOf(RType.PERIOD_SOON, RType.PERIOD_START_ASK, RType.PERIOD_LATE, RType.PERIOD_END_ASK, RType.PMS, RType.SYMPTOM_FORECAST, RType.FERTILE, RType.BBT, RType.TAMPON, RType.PREG_TEST)
-            RType.entries.filter { s.cycleOn || it !in cycleTypes }.forEach { t ->
-                SwitchRow(t.label, s.on(t)) { on -> Actions.settings { it.copy(reminders = it.reminders + (t to on)) } }
+        // Telefon ayarları: eksik varsa tek yerden düzelt
+        Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+            colors = CardDefaults.cardColors(containerColor = if (Reliability.allOk(ctx)) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.errorContainer)) {
+            Column(Modifier.padding(12.dp)) {
+                Text(if (Reliability.allOk(ctx)) "✅ " + t("Hatırlatmalar sorunsuz çalışacak") else "⚠️ " + t("Hatırlatmaların çalması için bazı izinler eksik. Aşağıyı açıp \"Düzelt\"e dokun."),
+                    style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(4.dp))
+                ReliabilityBox(0) {}
             }
         }
-
-        Section(t("Gizlilik ve güvenlik")) {
-            SwitchRow(t("PIN kilidi"), s.pinHash.isNotEmpty(), t("Uygulama 1 dk arka planda kalınca kilitlenir")) { on ->
-                if (on) pinDialog = true else Actions.settings { it.copy(pinHash = "", pinSalt = "", biometric = false) }
+        Text(t("Ayarlar"), Modifier.padding(start = 20.dp, top = 12.dp, bottom = 4.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        ExpandSection("👤 " + t("Profil ve döngü")) {
+            Section(t("Profil ve mod")) {
+                TextF(t("Ad"), s.name) { v -> Actions.settings { it.copy(name = v) } }
+                Text(t("Kullanıcı"))
+                SingleChips(listOf("female" to "💗 " + t("Kadın"), "male" to "💙 " + t("Erkek")), s.gender) { g ->
+                    Actions.settings { it.copy(gender = g, cycleOn = g == "female") }
+                    setLauncher(ctx, g == "male", s.disguised)
+                }
+                SwitchRow(t("Regl / döngü takibi"), s.cycleOn, t("Kapalıyken regl, döngü ve doğurganlık özellikleri gizlenir")) { on -> Actions.settings { it.copy(cycleOn = on) } }
+                if (s.cycleOn) {
+                Text(t("Mod"))
+                SingleChips(Goal.entries.map { it to it.label }, s.goal) { g -> Actions.settings { it.copy(goal = g) } }
+                if (s.goal == Goal.PREGNANT) DateButton(t("Son adet tarihi"), s.pregnancyStart.toDate(), max = LocalDate.now()) { d -> Actions.settings { it.copy(pregnancyStart = d.toString()) } }
+                Stepper(t("Varsayılan döngü"), s.avgCycle, 18..60, suffix = t(" gün")) { v -> Actions.settings { it.copy(avgCycle = v) } }
+                Stepper(t("Varsayılan regl süresi"), s.avgPeriod, 2..10, suffix = t(" gün")) { v -> Actions.settings { it.copy(avgPeriod = v) } }
+                Stepper(t("Luteal faz"), s.luteal, 9..17, suffix = t(" gün")) { v -> Actions.settings { it.copy(luteal = v) } }
+                }
+                DateButton(if (s.gender == "male") t("Son genel sağlık kontrolü") else t("Son jinekolog kontrolü"), s.lastGyneco.toDate(), max = LocalDate.now()) { d -> Actions.settings { it.copy(lastGyneco = d.toString()) } }
+                var allergyText by remember(s.allergies) { mutableStateOf(s.allergies.joinToString(", ")) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextF(t("Alerjiler (virgülle)"), allergyText, Modifier.weight(1f)) { allergyText = it }
+                    TextButton(onClick = { Actions.settings { it.copy(allergies = allergyText.split(',').map { x -> x.trim() }.filter { x -> x.isNotEmpty() }) } }) { Text(t("Kaydet")) }
+                }
             }
-            if (s.pinHash.isNotEmpty()) SwitchRow(t("Parmak izi / yüz tanıma"), s.biometric) { on -> Actions.settings { it.copy(biometric = on) } }
-            SwitchRow(t("Kilit ekranında gizli bildirim"), s.discreet, t("Kilit ekranında yalnızca \"Bir hatırlatman var\" görünür")) { on -> Actions.settings { it.copy(discreet = on) } }
-            SwitchRow(t("Kamuflaj simgesi"), s.disguised, t("Ana ekranda \"Notlarım\" adıyla görünür")) { on ->
-                setDisguise(ctx, on); Actions.settings { it.copy(disguised = on) }
-            }
-            OutlinedButton(onClick = { wipeDialog = true }) { Text(t("Panik silme: tüm verileri sil"), color = MaterialTheme.colorScheme.error) }
+            ProfilesSection(nav)
         }
-
-        Section(t("Yedek ve rapor")) {
-            Text(t("Yedek dosyası belirlediğin parola ile AES-256 şifrelenir. Parolayı unutursan yedek açılamaz."), style = MaterialTheme.typography.bodySmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { pwMode = "export" }) { Text(t("Yedek al")) }
-                OutlinedButton(onClick = { importLauncher.launch(arrayOf("*/*")) }) { Text(t("Yedekten yükle")) }
+        ExpandSection("🔔 " + t("Hatırlatmalar")) {
+            Section(t("Hatırlatmalar")) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TimeButton(t("Uyanış"), s.wake) { v -> Actions.settings { it.copy(wake = v) } }
+                    TimeButton(t("Yatış"), s.sleep) { v -> Actions.settings { it.copy(sleep = v) } }
+                }
+                TimeButton(t("Günlük kayıt saati"), s.dailyLogTime) { v -> Actions.settings { it.copy(dailyLogTime = v) } }
+                Stepper(t("Regl yaklaşıyor (kaç gün önce)"), s.periodSoonDays, 1..7, suffix = t(" gün")) { v -> Actions.settings { it.copy(periodSoonDays = v) } }
+                Stepper(t("Ped/tampon hatırlatma"), s.tamponHours, 2..8, suffix = t(" sa")) { v -> Actions.settings { it.copy(tamponHours = v) } }
+                Stepper(t("İlaç erteleme"), s.snoozeMin, 5..60, step = 5, suffix = t(" dk")) { v -> Actions.settings { it.copy(snoozeMin = v) } }
+                SwitchRow(t("Alarm gibi tam ekran ilaç hatırlatması"), s.medAlarm, t("Ekran kilitliyken de fotoğraflı hatırlatma açılır; Aldım/Ertele/Atla tek dokunuş")) { on -> Actions.settings { it.copy(medAlarm = on) } }
+                if (s.has(Module.WATER)) {
+                    Stepper(t("Su hedefi"), s.waterGoal, 1000..4000, step = 250, suffix = t(" ml")) { v -> Actions.settings { it.copy(waterGoal = v) } }
+                    Stepper(t("Bardak"), s.waterStep, 100..750, step = 50, suffix = t(" ml")) { v -> Actions.settings { it.copy(waterStep = v) } }
+                    Stepper(t("Su hatırlatma aralığı"), s.waterEveryH, 1..4, suffix = t(" sa")) { v -> Actions.settings { it.copy(waterEveryH = v) } }
+                }
+                if (s.has(Module.EXERCISE)) Stepper(t("Hareket hatırlatma aralığı"), s.moveEveryH, 1..4, suffix = t(" sa")) { v -> Actions.settings { it.copy(moveEveryH = v) } }
+                val cycleTypes = setOf(RType.PERIOD_SOON, RType.PERIOD_START_ASK, RType.PERIOD_LATE, RType.PERIOD_END_ASK, RType.PMS, RType.SYMPTOM_FORECAST, RType.FERTILE, RType.BBT, RType.TAMPON, RType.PREG_TEST)
+                RType.entries.filter { s.cycleOn || it !in cycleTypes }.forEach { t ->
+                    SwitchRow(t.label, s.on(t)) { on -> Actions.settings { it.copy(reminders = it.reminders + (t to on)) } }
+                }
             }
-            Text(t("Otomatik haftalık yedek"), fontWeight = FontWeight.Medium)
-            Text(t("Bir dosya seç (Google Drive, telefon veya SD kart). AKLIMDA her hafta o dosyanın üzerine şifreli yedek yazar."), style = MaterialTheme.typography.bodySmall)
-            if (s.autoBackupUri.isNotBlank()) {
-                Kv(t("Son otomatik yedek"), if (s.lastAutoBackup > 0) java.time.Instant.ofEpochMilli(s.lastAutoBackup).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString() else "-")
+            Section(t("Bildirim izinleri")) {
+                val notifOn = NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+                Kv(t("Bildirimler"), if (notifOn) t("Açık") else t("Kapalı"))
+                if (!notifOn) FilledTonalButton(onClick = {
+                    ctx.startActivity(Intent(SysSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(SysSettings.EXTRA_APP_PACKAGE, ctx.packageName))
+                }) { Text(t("Bildirimleri aç")) }
+                if (Build.VERSION.SDK_INT >= 31) {
+                    val am = ctx.getSystemService(AlarmManager::class.java)!!
+                    val exact = am.canScheduleExactAlarms()
+                    Kv(t("Tam zamanlı alarm"), if (exact) t("İzinli") else t("Kapalı (ilaç hatırlatmaları gecikebilir)"))
+                    if (!exact) FilledTonalButton(onClick = {
+                        ctx.startActivity(Intent(SysSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}")))
+                    }) { Text(t("Alarm iznini ver")) }
+                }
+                Text(t("Bazı üreticiler (Xiaomi, Huawei, Samsung) pil tasarrufu için hatırlatmaları durdurabilir. AKLIMDA'yı pil optimizasyonundan çıkarman önerilir."), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        ExpandSection("🩺 " + t("Sağlık kayıtları")) {
+            Section(t("Sağlık kayıtları")) {
+                listOf("emergency" to t("Acil durum kartı"), "appointments" to t("Doktor ve randevular"), "labs" to t("Tahliller"), "periods" to t("Regl kayıtlarını düzenle"), "import" to t("Başka uygulamadan içe aktar"))
+                    .let { l -> if (s.gender == "male") listOf("screening" to t("Sağlık taramaları")) + l.filter { it.first != "periods" || s.cycleOn } else l }
+                    .forEach { (k, label) -> Text(label, Modifier.fillMaxWidth().clickable { nav.push(Route.Sub(k)) }.padding(vertical = 10.dp), color = MaterialTheme.colorScheme.primary) }
+            }
+            HealthConnectSection(data)
+            PartnerSection(data)
+            Section(t("Modüller")) {
+                Module.entries.forEach { m -> SwitchRow(m.label, s.has(m)) { on -> Actions.settings { it.copy(modules = if (on) it.modules + m else it.modules - m) } } }
+            }
+        }
+        ExpandSection("🎨 " + t("Görünüm ve dil")) {
+            Section(t("Görünüm")) {
+                Text(t("Tema"), style = MaterialTheme.typography.labelLarge)
+                ThemePicker(s.theme) { id -> Actions.settings { it.copy(theme = id) } }
+            }
+            LanguageSection(data)
+        }
+        ExpandSection("🤖 " + t("Asistan ve yapay zekâ")) { AssistantSettings(data) }
+        ExpandSection("💊 " + t("İlaç listesi (TİTCK)")) { DrugListSection() }
+        ExpandSection("🔒 " + t("Gizlilik ve güvenlik")) {
+            Section(t("Gizlilik ve güvenlik")) {
+                SwitchRow(t("PIN kilidi"), s.pinHash.isNotEmpty(), t("Uygulama 1 dk arka planda kalınca kilitlenir")) { on ->
+                    if (on) pinDialog = true else Actions.settings { it.copy(pinHash = "", pinSalt = "", biometric = false) }
+                }
+                if (s.pinHash.isNotEmpty()) SwitchRow(t("Parmak izi / yüz tanıma"), s.biometric) { on -> Actions.settings { it.copy(biometric = on) } }
+                SwitchRow(t("Kilit ekranında gizli bildirim"), s.discreet, t("Kilit ekranında yalnızca \"Bir hatırlatman var\" görünür")) { on -> Actions.settings { it.copy(discreet = on) } }
+                SwitchRow(t("Kamuflaj simgesi"), s.disguised, t("Ana ekranda \"Notlarım\" adıyla görünür")) { on ->
+                    setDisguise(ctx, on); Actions.settings { it.copy(disguised = on) }
+                }
+                OutlinedButton(onClick = { wipeDialog = true }) { Text(t("Panik silme: tüm verileri sil"), color = MaterialTheme.colorScheme.error) }
+            }
+        }
+        ExpandSection("💾 " + t("Yedek ve doktor raporu")) {
+            Section(t("Yedek ve rapor")) {
+                Text(t("Yedek dosyası belirlediğin parola ile AES-256 şifrelenir. Parolayı unutursan yedek açılamaz."), style = MaterialTheme.typography.bodySmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = {
-                        Thread { val ok = Repo.autoBackup(ctx); (ctx as? android.app.Activity)?.runOnUiThread { Toast.makeText(ctx, if (ok) t("Yedeklendi") else t("Yedeklenemedi"), Toast.LENGTH_SHORT).show() } }.start()
-                    }) { Text(t("Şimdi yedekle")) }
-                    TextButton(onClick = { Actions.settings { it.copy(autoBackupUri = "", autoBackupPw = "") } }) { Text(t("Kapat")) }
+                    Button(onClick = { pwMode = "export" }) { Text(t("Yedek al")) }
+                    OutlinedButton(onClick = { importLauncher.launch(arrayOf("*/*")) }) { Text(t("Yedekten yükle")) }
                 }
-            } else OutlinedButton(onClick = { pwMode = "auto" }) { Text(t("Otomatik yedeği kur")) }
-            Text(t("Doktor raporu (PDF)"))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(3, 6, 12).forEach { mo ->
-                    FilledTonalButton(onClick = {
-                        try { PdfReport.share(ctx, PdfReport.create(ctx, Repo.data.value, mo)) }
-                        catch (e: Exception) { Toast.makeText(ctx, t("Rapor oluşturulamadı"), Toast.LENGTH_SHORT).show() }
-                    }) { Text(tf("Son {0} ay", mo)) }
+                Text(t("Otomatik haftalık yedek"), fontWeight = FontWeight.Medium)
+                Text(t("Bir dosya seç (Google Drive, telefon veya SD kart). AKLIMDA her hafta o dosyanın üzerine şifreli yedek yazar."), style = MaterialTheme.typography.bodySmall)
+                if (s.autoBackupUri.isNotBlank()) {
+                    Kv(t("Son otomatik yedek"), if (s.lastAutoBackup > 0) java.time.Instant.ofEpochMilli(s.lastAutoBackup).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString() else "-")
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledTonalButton(onClick = {
+                            Thread { val ok = Repo.autoBackup(ctx); (ctx as? android.app.Activity)?.runOnUiThread { Toast.makeText(ctx, if (ok) t("Yedeklendi") else t("Yedeklenemedi"), Toast.LENGTH_SHORT).show() } }.start()
+                        }) { Text(t("Şimdi yedekle")) }
+                        TextButton(onClick = { Actions.settings { it.copy(autoBackupUri = "", autoBackupPw = "") } }) { Text(t("Kapat")) }
+                    }
+                } else OutlinedButton(onClick = { pwMode = "auto" }) { Text(t("Otomatik yedeği kur")) }
+                Text(t("Doktor raporu (PDF)"))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(3, 6, 12).forEach { mo ->
+                        FilledTonalButton(onClick = {
+                            try { PdfReport.share(ctx, PdfReport.create(ctx, Repo.data.value, mo)) }
+                            catch (e: Exception) { Toast.makeText(ctx, t("Rapor oluşturulamadı"), Toast.LENGTH_SHORT).show() }
+                        }) { Text(tf("Son {0} ay", mo)) }
+                    }
+                    OutlinedButton(onClick = { qrOpen = true }) { Text("▦ " + t("QR ile doktora göster")) }
                 }
-                OutlinedButton(onClick = { qrOpen = true }) { Text("▦ " + t("QR ile doktora göster")) }
             }
         }
-
-        Section(t("Hakkında")) {
-            Text(t("AKLIMDA 4.1 · ViRTuS"), fontWeight = FontWeight.Medium)
-            Text(DISCLAIMER, style = MaterialTheme.typography.bodySmall)
-            Text(t("KVKK: Sağlık verilerin özel nitelikli kişisel veridir. AKLIMDA verileri yalnızca cihazında, şifreli olarak saklar; sunucuya göndermez, reklam veya analiz SDK'sı içermez. Verilerini istediğin an yedekleyebilir veya kalıcı olarak silebilirsin."),
-                style = MaterialTheme.typography.bodySmall)
-            Text(t("Acil durumda 112'yi ara."), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+        ExpandSection("ℹ️ " + t("Güncelleme ve hakkında")) {
+            UpdateSection(data)
+            Section(t("Hakkında")) {
+                Text(t("AKLIMDA 4.2 · ViRTuS"), fontWeight = FontWeight.Medium)
+                Text(DISCLAIMER, style = MaterialTheme.typography.bodySmall)
+                Text(t("KVKK: Sağlık verilerin özel nitelikli kişisel veridir. AKLIMDA verileri yalnızca cihazında, şifreli olarak saklar; sunucuya göndermez, reklam veya analiz SDK'sı içermez. Verilerini istediğin an yedekleyebilir veya kalıcı olarak silebilirsin."),
+                    style = MaterialTheme.typography.bodySmall)
+                Text(t("Acil durumda 112'yi ara."), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+            }
         }
         Spacer(Modifier.height(90.dp))
     }
