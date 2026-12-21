@@ -124,6 +124,7 @@ class MainActivity : FragmentActivity() {
     override fun onStart() {
         super.onStart()
         com.virtus.remens.ai.Nano.onForeground()
+        com.virtus.remens.notify.StatusService.ensure(this)
         if (Repo.data.value.settings.prayerOn) Thread {
             val l = com.virtus.remens.prayer.PrayerRepo.loc(this)
             if (l == null || System.currentTimeMillis() - l.at > com.virtus.remens.prayer.PrayerRepo.REFRESH_MS || com.virtus.remens.prayer.PrayerRepo.cachedDays(this) < 7) {

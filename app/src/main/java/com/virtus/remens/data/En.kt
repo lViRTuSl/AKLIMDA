@@ -13,6 +13,16 @@ object En {
         p6(this)
     }
     private fun pPrayer(m: HashMap<String, String>) {
+        m["Hatırlatmalar açık"] = "Reminders are on"
+        m["Sıradaki doz: {0} · {1}"] = "Next dose: {0} · {1}"
+        m["Bugünkü ilaçlar tamamlandı ✓"] = "Today's medicines done ✓"
+        m["Durum (sıradaki vakit / ilaç)"] = "Status (next prayer / medicine)"
+        m["Bildirim alanında sürekli kal"] = "Stay in the notification area"
+        m["Uygulamanın arka planda kapatılmasını önler"] = "Prevents the app from being closed in the background"
+        m["{0}: Otomatik başlatma"] = "{0}: Autostart"
+        m["Açılan ekranda AKLIMDA'yı aç; pil ayarında \"Kısıtlama yok\" seç."] = "Turn on AKLIMDA in the screen that opens; set battery to \"No restrictions\"."
+        m["Aç"] = "Open"
+        m["Son uygulamalar ekranında AKLIMDA'yı aşağı çekip kilitlemen (🔒) de kapanmasını önler."] = "Locking AKLIMDA (🔒) in the recent apps screen also keeps it from closing."
         m["Nasıl kullanacaksın?"] = "How will you take it?"
         m["{0} eklendi"] = "{0} added"
         m["Bulunan ilaçlar aşağıda. Doğru olana dokun."] = "Found medicines are below. Tap the right one."

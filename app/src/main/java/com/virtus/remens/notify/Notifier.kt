@@ -21,6 +21,7 @@ object Notifier {
     const val CH_PRAYER = "prayer_alarm"
     const val CH_PRAYER_INFO = "prayer_info"
     const val CH_PRAYER_RING = "prayer_ring"
+    const val CH_STATUS = "status"
 
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)!!
@@ -32,6 +33,9 @@ object Notifier {
             setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),
                 android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
             enableVibration(true); lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+        })
+        nm.createNotificationChannel(NotificationChannel(CH_STATUS, t("Durum (sıradaki vakit / ilaç)"), NotificationManager.IMPORTANCE_LOW).apply {
+            setShowBadge(false); setSound(null, null); enableVibration(false); lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
         })
         // Çalan alarm: sesi servis çalar, kanal sessiz (çift ses olmasın)
         nm.createNotificationChannel(NotificationChannel(CH_PRAYER_RING, t("Namaz alarmı (çalıyor)"), NotificationManager.IMPORTANCE_HIGH).apply {

@@ -1,7 +1,7 @@
 {
-  "versionCode": 18,
-  "versionName": "4.2.0",
+  "versionCode": 19,
+  "versionName": "4.3.0",
   "apk": "AKLIMDA.apk",
-  "notes": "İlaç eklemek daha kolay: fotoğraf çek, bulunan ilaca dokun, günde kaç kez ve kaç gün olduğunu seç, ekle. Ben sayfası konulara göre sadeleşti; önemli hatırlatmalar otomatik açıldı.",
-  "notesEn": "Easier medicine adding: take a photo, tap the found medicine, choose times per day and days, add. Me page simplified by topic; key reminders turned on automatically."
+  "notes": "Bildirim alanında sürekli duran sessiz kart: namaz açıksa sıradaki vakit ve geri sayım, kapalıysa sıradaki ilaç. Xiaomi ve benzeri telefonlarda uygulamanın arka planda kapanmasını ve hatırlatmaların kaçmasını önler.",
+  "notesEn": "Persistent silent card in the notification area: next prayer and countdown, or next medicine. Prevents the app from being closed in the background on Xiaomi and similar phones."
 }

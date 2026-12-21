@@ -94,7 +94,7 @@ object Repo {
         io.execute {
             save(id, snap)
             Scheduler.rescheduleAll(ctx)
-            RemensWidget.updateAll(ctx)
+            RemensWidget.updateAll(ctx); com.virtus.remens.notify.StatusService.ensure(ctx)
             WearSync.push(ctx)
         }
     }
@@ -121,7 +121,7 @@ object Repo {
             _data.value = cache.remove(id) ?: load(id)
         }
         L.apply(_data.value.settings)
-        io.execute { saveIndex(); RemensWidget.updateAll(ctx); WearSync.push(ctx) }
+        io.execute { saveIndex(); RemensWidget.updateAll(ctx); com.virtus.remens.notify.StatusService.ensure(ctx); WearSync.push(ctx) }
     }
 
     fun deleteProfile(id: String) {
@@ -189,7 +189,7 @@ object Repo {
         io.execute {
             ctx.filesDir.listFiles()?.forEach { it.deleteRecursively() }
             ctx.cacheDir.deleteRecursively()
-            RemensWidget.updateAll(ctx)
+            RemensWidget.updateAll(ctx); com.virtus.remens.notify.StatusService.ensure(ctx)
             WearSync.push(ctx)
         }
     }

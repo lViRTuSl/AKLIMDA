@@ -10,6 +10,7 @@ class RemensApp : Application() {
         super.onCreate()
         Repo.init(this)
         Notifier.createChannels(this)
+        com.virtus.remens.notify.StatusService.ensure(this)
         Thread {
             Scheduler.rescheduleAll(this)
             com.virtus.remens.data.DrugList.updateIfStale(this)

@@ -324,7 +324,30 @@ fun ReliabilityBox(tick: Int, onChange: () -> Unit) {
             row(Reliability.volume(ctx), t("Alarm sesi açık")) {
                 ctx.getSystemService(android.media.AudioManager::class.java)?.adjustStreamVolume(android.media.AudioManager.STREAM_ALARM, android.media.AudioManager.ADJUST_RAISE, android.media.AudioManager.FLAG_SHOW_UI); r++
             }
-            Text(t("Bazı telefonlarda (Xiaomi, Huawei, Oppo vb.) ayrıca \"Otomatik başlatma\" iznini açman ve uygulamayı son uygulamalarda kilitlemen gerekir."), style = MaterialTheme.typography.labelSmall)
+            val keep = com.virtus.remens.data.Repo.data.value.settings.keepAlive
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(if (keep) "✅" else "❌", Modifier.width(30.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(t("Bildirim alanında sürekli kal"))
+                    Text(t("Uygulamanın arka planda kapatılmasını önler"), style = MaterialTheme.typography.labelSmall)
+                }
+                Switch(checked = keep, onCheckedChange = { on ->
+                    Actions.settings { it.copy(keepAlive = on) }
+                    if (on) com.virtus.remens.notify.StatusService.ensure(ctx) else com.virtus.remens.notify.StatusService.stop(ctx)
+                    r++
+                })
+            }
+            OemAutostart.intent(ctx)?.let { i ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("⚙️", Modifier.width(30.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(tf("{0}: Otomatik başlatma", OemAutostart.brand()))
+                        Text(t("Açılan ekranda AKLIMDA'yı aç; pil ayarında \"Kısıtlama yok\" seç."), style = MaterialTheme.typography.labelSmall)
+                    }
+                    TextButton(onClick = { open(i) }) { Text(t("Aç")) }
+                }
+            }
+            Text(t("Son uygulamalar ekranında AKLIMDA'yı aşağı çekip kilitlemen (🔒) de kapanmasını önler."), style = MaterialTheme.typography.labelSmall)
             Button(onClick = {
                 com.virtus.remens.notify.Scheduler.testPrayer(ctx)
                 android.widget.Toast.makeText(ctx, t("10 saniye içinde test alarmı çalacak. Ekranı kilitleyip deneyebilirsin."), android.widget.Toast.LENGTH_LONG).show()
@@ -470,5 +493,37 @@ fun PrayerScreen(data: AppData, modifier: Modifier = Modifier) {
             }
         }
         item { PrayerSettings(data) }
+    }
+}
+
+/** Üreticiye özel "otomatik başlatma / arka plan" ayar ekranları. */
+object OemAutostart {
+    fun brand(): String = Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
+    private val list = listOf(
+        "xiaomi" to listOf("com.miui.securitycenter/com.miui.permcenter.autostart.AutoStartManagementActivity"),
+        "redmi" to listOf("com.miui.securitycenter/com.miui.permcenter.autostart.AutoStartManagementActivity"),
+        "poco" to listOf("com.miui.securitycenter/com.miui.permcenter.autostart.AutoStartManagementActivity"),
+        "huawei" to listOf("com.huawei.systemmanager/com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+            "com.huawei.systemmanager/com.huawei.systemmanager.optimize.process.ProtectActivity"),
+        "honor" to listOf("com.hihonor.systemmanager/com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+            "com.huawei.systemmanager/com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
+        "oppo" to listOf("com.coloros.safecenter/com.coloros.safecenter.permission.startup.StartupAppListActivity",
+            "com.coloros.safecenter/com.coloros.safecenter.startupapp.StartupAppListActivity", "com.oppo.safe/com.oppo.safe.permission.startup.StartupAppListActivity"),
+        "realme" to listOf("com.coloros.safecenter/com.coloros.safecenter.permission.startup.StartupAppListActivity"),
+        "oneplus" to listOf("com.oneplus.security/com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"),
+        "vivo" to listOf("com.vivo.permissionmanager/com.vivo.permissionmanager.activity.BgStartUpManagerActivity",
+            "com.iqoo.secure/com.iqoo.secure.ui.phoneoptimize.BgStartUpManager"),
+        "asus" to listOf("com.asus.mobilemanager/com.asus.mobilemanager.autostart.AutoStartActivity"),
+        "samsung" to listOf("com.samsung.android.lool/com.samsung.android.sm.battery.ui.BatteryActivity",
+            "com.samsung.android.sm/com.samsung.android.sm.battery.ui.BatteryActivity"),
+        "tecno" to listOf("com.transsion.phonemaster/com.cyin.himgr.autostart.AutoStartActivity"),
+        "infinix" to listOf("com.transsion.phonemaster/com.cyin.himgr.autostart.AutoStartActivity")
+    )
+    fun intent(ctx: android.content.Context): Intent? {
+        val m = Build.MANUFACTURER.lowercase(); val b = Build.BRAND.lowercase()
+        val comps = list.firstOrNull { (k, _) -> m.contains(k) || b.contains(k) }?.second ?: return null
+        return comps.map { Intent().setComponent(android.content.ComponentName.unflattenFromString(it)) }
+            .firstOrNull { it.resolveActivity(ctx.packageManager) != null }
+            ?: Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName))
     }
 }

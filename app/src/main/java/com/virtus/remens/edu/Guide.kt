@@ -217,14 +217,16 @@ object Guide {
             "Konum 6 saatte bir güncellenir. Uygulama kapalıyken de güncellensin istersen \"Arka planda da güncelle\"ye dokun.",
             "Hatırlatmalar: hangi vakitler, vaktinde ve/veya 15–30 dk önce, alarm sesi ve süresi. \"Dosya\" ile kendi ezan kaydını seçebilirsin.",
             "Ramazan'da sahur (30–90 dk önce), imsak ve iftar hatırlatmaları kendiliğinden başlar.",
-            "\"Alarm güvenilirliği\" bölümündeki tüm maddeler ✅ olmalı; \"Test alarmı\" ile kilit ekranında dene."
+            "\"Alarm güvenilirliği\" bölümündeki tüm maddeler ✅ olmalı; \"Test alarmı\" ile kilit ekranında dene.",
+            "Bildirim alanında sürekli duran sessiz kart (sıradaki vakit ya da ilaç) uygulamanın kapatılmasını önler. Xiaomi, Oppo, Huawei gibi telefonlarda \"Otomatik başlatma\"yı da aç."
         ), "Prayer times and Ramadan", listOf(
             "Tap the \"Prayer\" tab at the bottom, turn on \"Prayer settings\" and allow location (or type a city/district).",
             "Times come from the official Diyanet timetable; offline they are calculated on the phone with the Diyanet method.",
             "Location updates every 6 hours. To update while the app is closed, tap \"Update in background too\".",
             "Reminders: which prayers, on time and/or 15–30 min before, alarm sound and duration. Use \"File\" to pick your own adhan recording.",
             "During Ramadan, suhoor (30–90 min before), imsak and iftar reminders start automatically.",
-            "All items in \"Alarm reliability\" should be ✅; try \"Test alarm\" on the lock screen."
+            "All items in \"Alarm reliability\" should be ✅; try \"Test alarm\" on the lock screen.",
+            "The silent card that stays in the notification area (next prayer or medicine) keeps the app from being closed. On Xiaomi, Oppo, Huawei etc. also turn on \"Autostart\"."
         )),
         GuideItem("🛒", "Stok, reçete ve eczane", listOf(
             "İlaç ekranında elindeki adedi ve \"Reçete bitişi\" tarihini gir.",

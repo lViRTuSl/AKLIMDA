@@ -24,6 +24,11 @@ Sürüm APK'ları `keystore/remens-release.jks` ile imzalanır; şifreler `keyst
 - `widget/` ana ekran widget'ı, `report/` doktor için PDF raporu
 - `health/` Health Connect, `wear/` saat köprüsü, `scan/` barkod ve metin tanıma, `assistant/`, `importer/`, `edu/`
 
+## 4.3
+- **Kalıcı durum bildirimi** (ön plan hizmeti, sessiz): namaz açıksa "🕌 Sıradaki: İkindi 15:22 · 1 sa 12 dk kaldı" + günün vakitleri; kapalıysa "💊 Sıradaki doz", alınan dozlar ve döngü günü. Dakikada bir güncellenir, dokununca ilgili sekme açılır.
+- Xiaomi/Oppo/Huawei/Vivo gibi telefonlarda arka planda kapatılmayı önler; açılışta, yeniden başlatmada, her alarmda ve son uygulamalardan kaydırıldığında hizmet yeniden başlar; 30 dk'da bir alarmlar tazelenir.
+- Alarm güvenilirliği: "Bildirim alanında sürekli kal" anahtarı ve üreticiye özel "Otomatik başlatma" ekranını açan düğme.
+
 ## 4.2
 - **İlaç ekleme sihirbazı:** 1) Kutunun fotoğrafını çek (veya adını yaz) → 2) bulunan ilaçlar büyük kartlarla listelenir, doğru olana dokun → 3) "… eklensin mi?": günde kaç kez (1/2/3/gerektiğinde) ve kaç gün (sürekli/5/7/10/14/30), varsayılan sabah-akşam ve sürekli → "Evet, ekle". Uzun form isteğe bağlı ("Ayrıntılı form" / "Saatleri ayarla").
 - **Ben sayfası sadeleşti:** üstte mod seçimi, Asistan/Bilgi/Kılavuz kutucukları, izin durumu kartı (tek yerden "Düzelt"); ayarlar açılır-kapanır konu grupları: Profil ve döngü, Hatırlatmalar, Sağlık kayıtları, Görünüm ve dil, Asistan ve yapay zekâ, İlaç listesi, Gizlilik, Yedek ve rapor, Güncelleme ve hakkında.

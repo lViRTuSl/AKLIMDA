@@ -91,6 +91,7 @@ class AlarmReceiver : BroadcastReceiver() {
         }
         Scheduler.rescheduleAll(ctx)
         RemensWidget.updateAll(ctx)
+        StatusService.ensure(ctx)
     }
 
     private fun action(ctx: Context, title: String, act: String, pid: String, medId: String, slot: String, nid: Int, k: Int): NotificationCompat.Action {
@@ -128,6 +129,7 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         Scheduler.rescheduleAll(ctx)
         RemensWidget.updateAll(ctx)
+        StatusService.ensure(ctx)
     }
 }
 
