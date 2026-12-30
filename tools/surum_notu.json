@@ -1,0 +1,5 @@
+{
+  "versionName": "4.4.0",
+  "notes": "Sıradaki ilaç dozu artık saatlerce önceden değil, yalnız 1 saat kala ve sessizce bildirim alanında yazar. Ben > Hatırlatmalar > Sıradaki ilaç dozu: bildirim alanını ve sesli bildirimi (doz saatinde, 1 saat önce, kapalı) ayrı ayrı ayarlayabilirsin.",
+  "notesEn": "The next medicine dose now appears silently in the notification area only 1 hour before, not hours ahead. Me > Reminders > Next medicine dose: set the notification area and the sound (at dose time, 1 hour before, off) separately."
+}

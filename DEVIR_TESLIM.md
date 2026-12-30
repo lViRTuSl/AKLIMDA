@@ -40,7 +40,8 @@ data/ilac_listesi.tsv        TİTCK listesinin yedek kopyası (barkod, ad, etkin
 release/                     yayındaki APK + update.json
 tools/update_drug_list.py    TİTCK listesini indirip TSV'ye çevirir
 wear/                        Wear OS uygulaması; DURDURULDU, settings.gradle.kts içinde kapalı
-.github/workflows/build.yml  test + derleme    ilac-listesi.yml  haftalık liste
+.github/workflows/build.yml  test + derleme    ilac-listesi.yml  haftalık liste    yayin.yml  elle: imzala ve yayınla
+tools/imzala.sh, tools/surum_notu.json   imzalama betiği ve sıradaki sürümün notu
 ```
 
 Kotlin 2.3 + Jetpack Compose, compileSdk 36, targetSdk 35, minSdk 26, JDK 17.
@@ -69,12 +70,11 @@ Kotlin 2.3 + Jetpack Compose, compileSdk 36, targetSdk 35, minSdk 26, JDK 17.
 
 ## 6. Yayın
 
-1. `app/build.gradle.kts` içinde `versionCode` ve `versionName` artırılır; kılavuz (`edu/Guide.kt`), `README.md` ve bu belge güncellenir.
-2. Aynı anahtarla imzalı APK derlenir: `./gradlew :app:assembleRelease`.
-3. APK `release/AKLIMDA.apk` olarak kopyalanır; `release/update.json` içindeki `versionCode`, `versionName`, `notes`, `notesEn` güncellenir.
-4. `main`'e gönderilir. Telefonlar sürümü kendisi bulur.
+1. `app/build.gradle.kts` içinde `versionCode` ve `versionName` artırılır; sürüm notu `tools/surum_notu.json` içine yazılır; kılavuz (`edu/Guide.kt`), `README.md` ve bu belge güncellenir, `main`'e gönderilir. Bu adım yayın değildir.
+2. Sahibi "yayınla" deyince GitHub'da **Sürümü imzala ve yayınla** (`yayin.yml`) iş akışı `main` üzerinde elle çalıştırılır.
+3. İş akışı test eder, derler, `tools/imzala.sh` ile imzalar, sertifikayı yayındaki `release/AKLIMDA.apk` ile karşılaştırır (farklıysa durur), `release/` klasörünü günceller ve `main`'e gönderir. Telefonlar sürümü kendisi bulur.
 
-İmzayı göndermeden önce doğrula: `apksigner verify --print-certs` çıktısı yayındaki `release/AKLIMDA.apk` ile aynı sertifikayı göstermeli. Google Play yayını en sona bırakıldı; sahibi söyleyene kadar yapılmaz.
+Google Play yayını en sona bırakıldı; sahibi söyleyene kadar yapılmaz.
 
 ## 7. İmza
 
@@ -82,9 +82,9 @@ Anahtar `keystore/remens-release.jks`, bilgileri `keystore.properties` dosyasın
 
 **Anahtarın yeri (30 Aralık 2026, sahibinin kararı):** Google Drive'da "İmza Anahtarları (paylaşma)\AKLIMDA" klasörü; `remens-release.jks` ve `keystore.properties` orada. Öteki uygulamaların anahtarları gibi bundan sonra Drive'da saklanır; depoya, belgeye ya da mesaja kopyalanmaz.
 
-**Ortak biçim (sahibinin isteği, 30 Aralık 2026; paket henüz oluşturulmadı):** "İmza Anahtarları (paylaşma)" ana klasöründe `AKLIMDA-IMZA_PAKETI.txt`. ViDDoWN'daki gibi tar.gz'nin base64 metnidir: `eski.jks` + `bilgi.env` (`ESKI_AD`, `ESKI_PAROLA`, `ESKI_ANAHTAR_PAROLA`). Fark: AKLIMDA'nın tek anahtarı vardır, `yeni.p12` ve geçiş bilgisi yoktur; ViDDoWN'ın iki anahtarlı `imzala.sh` betiği burada olduğu gibi kullanılamaz. Paketi sahibi kendi bilgisayarında betikle oluşturur; GitHub gizli değerinin adı `IMZA_PAKETI` olacak, `build.yml` buna göre değişecek.
+**Ortak biçim (sahibinin isteği, 30 Aralık 2026):** "İmza Anahtarları (paylaşma)" ana klasöründe `AKLIMDA-IMZA_PAKETI.txt`; aynı metin GitHub gizli değeri `IMZA_PAKETI` olarak eklidir (ikisini de sahibi oluşturdu). tar.gz'nin base64 metnidir: `eski.jks` + `bilgi.env` (`ESKI_AD`, `ESKI_PAROLA`, `ESKI_ANAHTAR_PAROLA`). ViDDoWN'dan farkı: AKLIMDA'nın tek anahtarı vardır, `yeni.p12` ve geçiş bilgisi yoktur.
 
-Proje kanalındaki bulut oturumu Android araçlarının ve GitHub derleme çıktılarının indirildiği adreslere erişemiyor; orada APK derlenip imzalanamaz. Yayın ya bu erişimi olan bir ortamda ya da gizli değerler eklenerek GitHub derlemesinde yapılır. Yeni anahtar üretilirse hiçbir kurulu uygulama güncellenemez.
+Yeni anahtar üretilirse hiçbir kurulu uygulama güncellenemez.
 
 ## 8. Sahibinin kararları
 

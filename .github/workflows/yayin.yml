@@ -1,0 +1,42 @@
+name: Sürümü imzala ve yayınla
+# YALNIZ elle çalıştırılır ve yalnız sahibi "yayınla" deyince. release/ klasörünü günceller: telefonlar yeni sürümü buradan alır.
+# Sürüm numarası app/build.gradle.kts, sürüm notu tools/surum_notu.json içindedir.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: yayin
+jobs:
+  yayinla:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Sürüm numarası yayındakinden büyük mü
+        run: |
+          KOD=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts); AD=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          ESKI=$(jq .versionCode release/update.json)
+          [ "$KOD" -gt "$ESKI" ] || { echo "::error::versionCode $KOD, yayındaki $ESKI: artırılmamış"; exit 1; }
+          [ "$(jq -r .versionName tools/surum_notu.json)" = "$AD" ] || { echo "::error::tools/surum_notu.json $AD için yazılmamış"; exit 1; }
+          echo "KOD=$KOD" >> "$GITHUB_ENV"; echo "AD=$AD" >> "$GITHUB_ENV"
+      - name: Test ve derleme (imzasız)
+        run: ./gradlew :app:testDebugUnitTest :app:assembleRelease
+      - name: Yayındaki anahtarla imzala (imza farklıysa durur)
+        env: { IMZA_PAKETI: '${{ secrets.IMZA_PAKETI }}' }
+        run: tools/imzala.sh app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/yeni.apk" release/AKLIMDA.apk
+      - name: APK bilgisi doğru mu
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          "$BT/aapt2" dump badging "$RUNNER_TEMP/yeni.apk" | head -1 | tee /dev/stderr | grep -q "name='com.virtus.remens' versionCode='$KOD' versionName='$AD'"
+      - name: Yayınla
+        run: |
+          cp "$RUNNER_TEMP/yeni.apk" release/AKLIMDA.apk
+          jq --argjson k "$KOD" --arg a "$AD" --slurpfile n tools/surum_notu.json '.versionCode=$k | .versionName=$a | .notes=$n[0].notes | .notesEn=$n[0].notesEn' release/update.json > "$RUNNER_TEMP/u.json"
+          cp "$RUNNER_TEMP/u.json" release/update.json
+          git config user.name "aklimda-bot"; git config user.email "aklimda-bot@users.noreply.github.com"
+          git add release/AKLIMDA.apk release/update.json
+          git commit -m "$AD yayınlandı"
+          git push origin HEAD:main

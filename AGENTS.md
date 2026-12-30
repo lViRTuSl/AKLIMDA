@@ -5,7 +5,7 @@ Bu depoda çalışan her yapay zekâ (Claude ya da başkası) ve geliştirici i�
 ## Bu depoya özel kurallar
 
 - **`main`'deki `release/` klasörü canlı yayındır:** `update.json` ya da `AKLIMDA.apk` değişirse telefonlar günceller. Sahibi istemeden dokunma; imzasını yayındaki APK ile karşılaştırmadan APK koyma.
-- İmza anahtarı depoda ve GitHub gizli değerlerinde yoktur; sürüm çıkarmadan önce sahibinden istenir. Yeni anahtar üretme.
+- İmza anahtarı depoda yoktur; GitHub gizli değeri `IMZA_PAKETI` içindedir, yedeği sahibinin Drive'ındadır. Yayın yalnız "Sürümü imzala ve yayınla" iş akışıyla ve sahibi isteyince yapılır. Yeni anahtar üretme.
 - Paket adı `com.virtus.remens` ve imza değişmez.
 - **Alarm ve bildirimler mutlaka çalmalı:** `notify/` ve `prayer/` değişikliklerinde açılış, yeniden başlatma, pil kısıtı ve tam ekran izni yollarını koru.
 - Yeni arayüz metnini `L.t("...")` ile yaz, İngilizcesini `data/En.kt`ye ekle. Kullanıcıya görünen değişiklikte `edu/Guide.kt` kılavuzunu güncelle.
