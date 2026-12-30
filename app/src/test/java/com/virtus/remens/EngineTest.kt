@@ -55,6 +55,23 @@ class EngineTest {
         assertFalse(e.hasData); assertEquals(Phase.UNKNOWN, e.phase)
     }
 
+    @Test fun upcomingDose() {
+        fun at(s: String) = java.time.LocalDateTime.parse(s)
+        val a = Medication(name = "A", category = MedCategory.VITAMIN, times = listOf("22:00"))
+        val b = Medication(name = "B", category = MedCategory.VITAMIN, times = listOf("22:00"))
+        val c = Medication(name = "C", category = MedCategory.VITAMIN, times = listOf("00:30"))
+        val d = AppData(meds = listOf(a, b, c))
+        val info = CycleEngine.analyze(d, today)
+        fun names(x: AppData, s: String) = MedEngine.upcoming(x, info, at(s)).map { it.med.name }
+        assertEquals(emptyList<String>(), names(d, "2026-12-03T13:28"))
+        assertEquals(emptyList<String>(), names(d, "2026-12-03T20:59"))
+        assertEquals(listOf("A", "B"), names(d, "2026-12-03T21:00"))
+        assertEquals(listOf("A", "B"), names(d, "2026-12-03T22:30"))
+        assertEquals(listOf("C"), names(d, "2026-12-03T23:45"))
+        val taken = d.copy(doses = listOf(DoseEvent(medId = a.id, date = "2026-12-03", slot = "22:00", status = DoseStatus.TAKEN)))
+        assertEquals(listOf("B"), names(taken, "2026-12-03T21:30"))
+    }
+
     @Test fun schedules() {
         val info = CycleEngine.analyze(base(), today)
         val pill = Medication(name = "Hap", category = MedCategory.CONTRACEPTIVE, type = ScheduleType.PACK, times = listOf("21:00"), startDate = "2026-11-01")

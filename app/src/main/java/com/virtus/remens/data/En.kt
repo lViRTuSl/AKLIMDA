@@ -13,6 +13,16 @@ object En {
         p6(this)
     }
     private fun pPrayer(m: HashMap<String, String>) {
+        m["Sıradaki ilaç dozu"] = "Next medicine dose"
+        m["Bildirim alanında göster"] = "Show in the notification area"
+        m["Doza 1 saat kala sessizce yazar"] = "Appears silently 1 hour before the dose"
+        m["Sesli bildirim"] = "Sound notification"
+        m["Doz saatinde"] = "At dose time"
+        m["1 saat önce"] = "1 hour before"
+        m["İlaç saatinde sesli bildirim gelir."] = "You get a notification with sound at dose time."
+        m["Ses ilaç saatinden 1 saat önce çalar; ilaç saatinde sessiz bildirim gelir."] = "Sound plays 1 hour before the dose; at dose time the notification is silent."
+        m["İlaç için hiç sesli bildirim gelmez."] = "No sound notifications for medicines."
+        m["1 saat sonra: {0} ({1})"] = "In 1 hour: {0} ({1})"
         m["Hatırlatmalar açık"] = "Reminders are on"
         m["Sıradaki doz: {0} · {1}"] = "Next dose: {0} · {1}"
         m["Bugünkü ilaçlar tamamlandı ✓"] = "Today's medicines done ✓"

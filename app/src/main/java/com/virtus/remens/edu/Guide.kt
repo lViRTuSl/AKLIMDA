@@ -204,10 +204,12 @@ object Guide {
         )),
         GuideItem("💊", "İlaç hatırlatmaları: hızlı işlem ve alarm", listOf(
             "Bildirimdeki Aldım / Ertele / Atla düğmeleri kilit ekranında da çalışır.",
+            "Ben > Hatırlatmalar > \"Sıradaki ilaç dozu\": \"Bildirim alanında göster\" dozu 1 saat kala sessizce yazar; \"Sesli bildirim\" doz saatinde, 1 saat önce ya da kapalı olabilir.",
             "Ben > Hatırlatmalar > \"Alarm gibi tam ekran ilaç hatırlatması\"nı açarsan ekran kilitliyken fotoğraflı tam ekran açılır.",
             "Ana ekrana \"Sıradaki doz\" ve \"Döngü günü\" widget'larını ekleyebilirsin (ana ekrana uzun bas > Widget'lar)."
         ), "Medicine reminders: quick actions and alarm", listOf(
             "Taken / Snooze / Skip buttons in the notification also work on the lock screen.",
+            "Me > Reminders > \"Next medicine dose\": \"Show in the notification area\" shows the dose silently 1 hour before; \"Sound notification\" can be at dose time, 1 hour before or off.",
             "Turn on Me > Reminders > \"Full-screen alarm-style medicine reminder\" to open a full-screen photo reminder even when locked.",
             "Add the \"Next dose\" and \"Cycle day\" widgets to your home screen (long-press home > Widgets)."
         )),
@@ -218,7 +220,7 @@ object Guide {
             "Hatırlatmalar: hangi vakitler, vaktinde ve/veya 15–30 dk önce, alarm sesi ve süresi. \"Dosya\" ile kendi ezan kaydını seçebilirsin.",
             "Ramazan'da sahur (30–90 dk önce), imsak ve iftar hatırlatmaları kendiliğinden başlar.",
             "\"Alarm güvenilirliği\" bölümündeki tüm maddeler ✅ olmalı; \"Test alarmı\" ile kilit ekranında dene.",
-            "Bildirim alanında sürekli duran sessiz kart (sıradaki vakit ya da ilaç) uygulamanın kapatılmasını önler. Xiaomi, Oppo, Huawei gibi telefonlarda \"Otomatik başlatma\"yı da aç."
+            "Bildirim alanında sürekli duran sessiz kart (sıradaki vakit; son 1 saatte sıradaki ilaç) uygulamanın kapatılmasını önler. Xiaomi, Oppo, Huawei gibi telefonlarda \"Otomatik başlatma\"yı da aç."
         ), "Prayer times and Ramadan", listOf(
             "Tap the \"Prayer\" tab at the bottom, turn on \"Prayer settings\" and allow location (or type a city/district).",
             "Times come from the official Diyanet timetable; offline they are calculated on the phone with the Diyanet method.",
@@ -226,7 +228,7 @@ object Guide {
             "Reminders: which prayers, on time and/or 15–30 min before, alarm sound and duration. Use \"File\" to pick your own adhan recording.",
             "During Ramadan, suhoor (30–90 min before), imsak and iftar reminders start automatically.",
             "All items in \"Alarm reliability\" should be ✅; try \"Test alarm\" on the lock screen.",
-            "The silent card that stays in the notification area (next prayer or medicine) keeps the app from being closed. On Xiaomi, Oppo, Huawei etc. also turn on \"Autostart\"."
+            "The silent card that stays in the notification area (next prayer; the next medicine in the last hour) keeps the app from being closed. On Xiaomi, Oppo, Huawei etc. also turn on \"Autostart\"."
         )),
         GuideItem("🛒", "Stok, reçete ve eczane", listOf(
             "İlaç ekranında elindeki adedi ve \"Reçete bitişi\" tarihini gir.",

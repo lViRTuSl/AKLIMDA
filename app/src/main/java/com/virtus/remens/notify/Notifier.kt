@@ -57,10 +57,10 @@ object Notifier {
     fun show(
         ctx: Context, id: Int, channel: String, rawTitle: String, text: String,
         actions: List<NotificationCompat.Action> = emptyList(), tab: Int = 0, pid: String = Repo.activeId,
-        picture: android.graphics.Bitmap? = null, extras: Map<String, String> = emptyMap(), fullScreen: Boolean = false
-    ) {
+        picture: android.graphics.Bitmap? = null, extras: Map<String, String> = emptyMap(), fullScreen: Boolean = false, silent: Boolean = false
+    ): Boolean {
         val nmc = NotificationManagerCompat.from(ctx)
-        if (!nmc.areNotificationsEnabled()) return
+        if (!nmc.areNotificationsEnabled()) return false
         val discreet = Repo.dataOf(pid).settings.discreet
         val multi = Repo.profiles.value.list.size > 1
         val title = if (multi) "${Repo.nameOf(pid)} · ${rawTitle}" else rawTitle
@@ -72,6 +72,7 @@ object Notifier {
             .setStyle(if (picture != null) NotificationCompat.BigPictureStyle().bigPicture(picture).setSummaryText(text)
                       else NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
+            .setSilent(silent)
             .setContentIntent(openApp(ctx, tab, extras, if (extras.isEmpty()) tab else id))
         if (picture != null) b.setLargeIcon(picture)
         b
@@ -91,7 +92,7 @@ object Notifier {
                     .build()
             )
         } else b.setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-        try { nmc.notify(id, b.build()) } catch (_: SecurityException) { }
+        return try { nmc.notify(id, b.build()); true } catch (_: SecurityException) { false }
     }
 
     fun cancel(ctx: Context, id: Int) = NotificationManagerCompat.from(ctx).cancel(id)

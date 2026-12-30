@@ -24,6 +24,10 @@ Sürüm APK'ları `keystore/remens-release.jks` ile imzalanır; şifreler `keyst
 - `widget/` ana ekran widget'ı, `report/` doktor için PDF raporu
 - `health/` Health Connect, `wear/` saat köprüsü, `scan/` barkod ve metin tanıma, `assistant/`, `importer/`, `edu/`
 
+## 4.4
+- **Sıradaki doz artık saatlerce önceden görünmez:** bildirim alanında yalnız doza 1 saat kala, sessizce, saati ve ilaç adıyla yazar (aynı saattekiler birlikte). Doz işaretlenince ya da saatinden 1 saat sonra kaybolur. Namaz açıksa vakit kartına eklenir.
+- Ben > Hatırlatmalar > **Sıradaki ilaç dozu:** "Bildirim alanında göster" (açık/kapalı) ve ondan bağımsız "Sesli bildirim" (Doz saatinde / 1 saat önce / Kapalı).
+
 ## 4.3
 - **Kalıcı durum bildirimi** (ön plan hizmeti, sessiz): namaz açıksa "🕌 Sıradaki: İkindi 15:22 · 1 sa 12 dk kaldı" + günün vakitleri; kapalıysa "💊 Sıradaki doz", alınan dozlar ve döngü günü. Dakikada bir güncellenir, dokununca ilgili sekme açılır.
 - Xiaomi/Oppo/Huawei/Vivo gibi telefonlarda arka planda kapatılmayı önler; açılışta, yeniden başlatmada, her alarmda ve son uygulamalardan kaydırıldığında hizmet yeniden başlar; 30 dk'da bir alarmlar tazelenir.

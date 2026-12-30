@@ -98,6 +98,19 @@ object MedEngine {
         return null
     }
 
+    /** Bildirim alanı için: 1 saat içinde alınacak (ya da saati geçeli 1 saat olmamış) en yakın işaretsiz doz; aynı saattekiler birlikte. */
+    fun upcoming(d: AppData, info: CycleInfo, now: LocalDateTime): List<DoseItem> {
+        for (i in -1L..1L) {
+            val day = now.toLocalDate().plusDays(i)
+            val due = plan(d, info, day).filter { x ->
+                x.event == null && x.time != null && LocalDateTime.of(day, x.time).let { !it.isAfter(now.plusMinutes(60)) && it.isAfter(now.minusMinutes(60)) }
+            }
+            val first = due.minByOrNull { it.time!! } ?: continue
+            return due.filter { it.time == first.time }
+        }
+        return emptyList()
+    }
+
     fun perDayCount(m: Medication, info: CycleInfo): Double {
         val today = info.today
         val n = (0 until 28).sumOf { slots(m, today.plusDays(it.toLong()), info).size }

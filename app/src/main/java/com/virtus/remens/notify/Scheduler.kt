@@ -31,6 +31,8 @@ object Scheduler {
     const val K_SUMMARY = "SUMMARY"
     const val K_MED = "MED"
     const val K_MED_SNOOZE = "MED_SNOOZE"
+    /** Doza 1 saat kala: bildirim alanı kartını tazeler, ayar "1 saat önce" ise sesli bildirir. */
+    const val K_MED_PRE = "MED_PRE"
     const val K_APPT = "APPT"
     const val K_PRAYER = "PRAYER"
     const val K_PRAYER_LOC = "PRAYER_LOC"
@@ -40,6 +42,7 @@ object Scheduler {
 
     fun medCode(id: String) = 10_000 + abs(id.hashCode() % 40_000)
     fun snoozeCode(id: String) = 60_000 + abs(id.hashCode() % 40_000)
+    private fun preCode(id: String) = 400_000 + abs(id.hashCode() % 40_000)
     private fun apptCode(id: String, k: Int) = 100_000 + abs(id.hashCode() % 40_000) * 2 + k
     /** Her profilin alarm/bildirim kimlikleri ayrı aralıkta. */
     fun offset(pid: String): Int = Repo.profiles.value.list.indexOfFirst { it.id == pid }.coerceAtLeast(0) * 1_000_000
@@ -86,6 +89,11 @@ object Scheduler {
                 am.setAlarmClock(AlarmManager.AlarmClockInfo(t, show), p)
                 return
             }
+            // Yalnız kart tazeleme: telefonu uyandırmaz; Doze'daki "boşta alarm" hakkını ilaç alarmından çalmaz
+            if (i.getStringExtra("soft") == "1") {
+                if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.set(AlarmManager.RTC, t, p) else am.setExact(AlarmManager.RTC, t, p)
+                return
+            }
             if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p)
             } else {
@@ -108,6 +116,13 @@ object Scheduler {
         setAlarm(ctx, code, LocalDateTime.now().plusMinutes(minutes.toLong()),
             intent(ctx, code, K_MED_SNOOZE, mapOf("medId" to medId, "slot" to slot, "pid" to pid, "followUp" to followUp.toString())))
     }
+
+    /** 1 saat önce sesi çalan doz; yalnız o doz saatinde sessiz geçer (ön uyarı kaçtıysa doz saatinde ses çıkar). */
+    private fun rangKey(pid: String, medId: String) = "pre_${pid}_$medId"
+    fun markRang(ctx: Context, pid: String, medId: String, date: String, slot: String) =
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(rangKey(pid, medId), "$date $slot").apply()
+    fun rang(ctx: Context, pid: String, medId: String, date: String, slot: String): Boolean =
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(rangKey(pid, medId), "") == "$date $slot"
 
     @Synchronized
     fun rescheduleAll(ctx: Context) {
@@ -153,6 +168,12 @@ object Scheduler {
         }
         if (s.on(RType.MEDS)) d.meds.forEach { m ->
             MedEngine.next(m, now, info, d)?.let { (at, slot) -> add(medCode(m.id), at, K_MED, mapOf("medId" to m.id, "slot" to slot)) }
+        }
+        val ringBefore = s.doseBefore && s.on(RType.MEDS)
+        if (s.doseCard || ringBefore) d.meds.forEach { m ->
+            MedEngine.next(m, now.plusHours(1), info, d)?.let { (at, slot) ->
+                add(preCode(m.id), at.minusHours(1), K_MED_PRE, mapOf("medId" to m.id, "slot" to slot, "date" to at.toLocalDate().toString(), "soft" to if (ringBefore) "0" else "1"))
+            }
         }
         if (s.prayerOn) {
             val days = (0..1L).mapNotNull { com.virtus.remens.prayer.PrayerRepo.day(ctx, LocalDate.now().plusDays(it), s.hijriAdj) }

@@ -18,7 +18,8 @@ Uygulama tıbbi cihaz değildir, doğum kontrol yöntemi olarak sunulmaz. Etkile
 
 ## 2. Şu anki durum
 
-- `main` = yayındaki 4.3.0. Yayınlanmamış iş yok, başka dal ve açık konu yok.
+- `main` = yayındaki 4.3.0.
+- **Yayınlanmamış iş:** 4.4.0 (`versionCode` 20), `claude/siradaki-doz-bildirimi-11h96l` dalında; sahibinin yayın onayını ve imza anahtarını bekliyor.
 - GitHub "Releases" kullanılmaz: APK `release/AKLIMDA.apk`, sürüm bilgisi `release/update.json` içindedir.
 - TİTCK ilaç listesi (~23.200 satır) her pazartesi kendiliğinden güncellenir; son güncelleme 28 Aralık 2026.
 - **Yeni sürüm çıkarmanın ön koşulu imza anahtarıdır:** GitHub'da ekli değildir (bölüm 7).
@@ -49,6 +50,7 @@ Kotlin 2.3 + Jetpack Compose, compileSdk 36, targetSdk 35, minSdk 26, JDK 17.
 
 - **Veri telefonda ve şifrelidir:** Android Keystore ile AES-256-GCM; her profil ayrı dosya. Sunucu yoktur. Şifreli yedek kullanıcının seçtiği dosyaya yazılır.
 - **Hatırlatma güvenilirliği en kritik iştir** (sahibinin sözü: alarm ve bildirim mutlaka çalmalı). Tam zamanlı alarm; namaz alarmı `setAlarmClock` ile, ses ön plan hizmetinde alarm akışından çalar, kilit ekranında "Sustur" ekranı çıkar. `StatusService` sessiz kalıcı bildirimle uygulamayı ayakta tutar; açılışta, yeniden başlatmada, her alarmda ve son uygulamalardan silinince yeniden başlar, 30 dakikada bir alarmları tazeler. Xiaomi, Oppo, Huawei, Vivo için "otomatik başlatma" ekranını açan düğme vardır.
+- **İlaç dozu bildirimi (4.4):** iki bağımsız ayar. `doseCard`: `StatusService` kartı dozu yalnız son 1 saatte yazar (`MedEngine.upcoming`; saati geçen işaretsiz doz 1 saat daha kalır); `keepAlive` kapalıysa kart yalnız bu aralıkta çıkar. Ses: `RType.MEDS` kapalı = "Kapalı", `doseBefore` = "1 saat önce", ikisi de değilse "Doz saatinde" (varsayılan, eski davranış). `K_MED_PRE` alarmı doza 1 saat kala çalışır; ses istenmiyorsa telefonu uyandırmayan "soft" alarmdır. "1 saat önce"de doz saatindeki bildirim yalnız ön uyarı gerçekten çaldıysa sessizdir (`Scheduler.rang`), kaçtıysa sesli gelir.
 - **Doz planları:** günlük, N saatte bir, haftalık, döngü günü, paket, N günde bir, gerektiğinde. İşaretlenmeyen doz 30 dakika sonra bir kez daha hatırlatılır.
 - **İlaç bulma sırası:** TİTCK listesi → cihazdaki Gemini Nano → bulut Gemini (kullanıcının kendi anahtarıyla) → yerel liste; TİTCK'da olmayanlar için ABD RxNorm/RxClass. Gemini Nano Google kuralı gereği yalnız uygulama öndeyken çalışır; arka plan işleri kuyruğa alınır. `robots.txt` ile yasaklayan ilaç siteleri taranmaz.
 - **TİTCK listesi:** uygulama 30 günde bir kendisi indirir, ulaşamazsa depodaki TSV'yi okur.
@@ -95,6 +97,8 @@ Sonuç: yeni bir oturumda sürüm çıkarmak için önce sahibinden anahtarın y
 ## 9. Bilinen sınırlar ve doğrulanmayanlar
 
 - Üreticilerin arka plan kısıtları (Xiaomi vb.) yazılımla tam aşılamaz; 4.3'ün gerçek Xiaomi telefondaki sonucu bu belgeye ulaşmadı.
+- `Scheduler.collect` "şimdi + 30 sn" sonrasına bakar: doza 30 saniyeden az kala veri değişirse o dozun alarmı yarına kayar (eskiden beri var, 4.4'te dokunulmadı).
+- Kalıcı kart ön plan hizmetine ait olduğu için doz yokken de "Hatırlatmalar açık" yazısıyla durur; Android bu kartı gizlemeye izin vermez, "Bildirim alanında sürekli kal" kapatılırsa kalkar.
 - Etkileşim kuralları tam bir veritabanı değildir.
 - Gemini Nano yalnız destekleyen telefonlarda çalışır; sahibi kendi telefonunda çalıştığını doğruladı.
 - Diyanet tablosu üçüncü taraf bir adresten okunur; adres kapanırsa cihaz içi hesap devreye girer.
@@ -110,6 +114,7 @@ Sonuç: yeni bir oturumda sürüm çıkarmak için önce sahibinden anahtarın y
 
 En yeni üstte. Her iş buraya tarihli olarak eklenir. (TİTCK listesinin haftalık otomatik güncellemesi yazılmaz.)
 
+- **2026-12-30 · 4.4.0 (yayınlanmadı)** Sahibinin isteği: sıradaki doz saatlerce önceden bildirimde durmasın; yalnız 1 saat kala bildirim alanında sessizce yazsın; sesli bildirim ayrı ayarlansın (1 saat önce / doz saatinde / kapalı). Yapıldı: `MedEngine.upcoming`, `StatusService`, `Scheduler` (`K_MED_PRE`), `Receivers`, ayar ekranında "Sıradaki ilaç dozu" bölümü (ilaç erteleme ve tam ekran seçeneği de buraya alındı, eski "İlaç ve takviye hatırlatmaları" anahtarının yerini "Sesli bildirim" aldı), kılavuz ve İngilizce metinler. Varsayılanlar: kart açık, ses doz saatinde; mevcut kullanıcıların sesi değişmez. Deneme: birim testi (1 saat sınırı, aynı saatte iki ilaç, işaretlenen doz, gece yarısı) ve GitHub derlemesi. Gerçek telefonda denenmedi.
 - **2026-12-30** Devir belgesi, `AGENTS.md` ve `CLAUDE.md` eklendi. Kod değişmedi, sürüm çıkmadı.
 - **2026-12-21 · 4.3.0** Kalıcı durum bildirimi, arka planda kapanmayı önleme.
 - **2026-12-14 · 4.2.0** İlaç ekleme sihirbazı, sade Ben sayfası, önerilen ayarlar.

@@ -33,9 +33,11 @@ class AlarmReceiver : BroadcastReceiver() {
                 val medId = intent.getStringExtra("medId") ?: return
                 val slot = intent.getStringExtra("slot") ?: return
                 val m = d.meds.firstOrNull { it.id == medId } ?: return
-                if (MedEngine.event(d, medId, today, slot) == null) {
+                if (s.on(RType.MEDS) && MedEngine.event(d, medId, today, slot) == null) {
                     val nid = Scheduler.offset(pid) + Scheduler.medCode(medId)
                     val followUp = intent.getStringExtra("followUp") == "true"
+                    // Sesli bildirim 1 saat önce çaldıysa doz saatinde sessiz: aynı doz için çift ses olmasın
+                    val quiet = s.doseBefore && intent.getStringExtra("kind") == Scheduler.K_MED && Scheduler.rang(ctx, pid, medId, today.toString(), slot)
                     // İlk hatırlatmadan 30 dk sonra alınmadıysa otomatik bir kez daha hatırlat
                     if (intent.getStringExtra("kind") == Scheduler.K_MED) Scheduler.snoozeMed(ctx, pid, medId, slot, 30, followUp = true)
                     val food = if (m.food != FoodRule.ANY) " · ${m.food.label}" else ""
@@ -51,8 +53,23 @@ class AlarmReceiver : BroadcastReceiver() {
                         ), tab = 2, pid = pid,
                         picture = com.virtus.remens.data.MedPhoto.load(ctx, medId),
                         extras = mapOf("dose_pid" to pid, "dose_med" to medId, "dose_slot" to slot),
-                        fullScreen = s.medAlarm && !followUp
+                        fullScreen = s.medAlarm && !followUp && !quiet, silent = quiet
                     )
+                }
+            }
+            Scheduler.K_MED_PRE -> {
+                val medId = intent.getStringExtra("medId") ?: return
+                val slot = intent.getStringExtra("slot") ?: return
+                val date = intent.getStringExtra("date") ?: return
+                val m = d.meds.firstOrNull { it.id == medId }
+                val day = LocalDate.parse(date)
+                // Geç kalan ön uyarı çalmaz; doz saatindeki sesli bildirim devreye girer
+                if (m != null && s.doseBefore && s.on(RType.MEDS) && MedEngine.event(d, medId, day, slot) == null &&
+                    java.time.LocalDateTime.now().isBefore(java.time.LocalDateTime.of(day, MedEngine.t(slot)))) {
+                    val nid = Scheduler.offset(pid) + Scheduler.medCode(medId)
+                    if (Notifier.show(ctx, nid, Notifier.CH_MEDS, "💊 " + tf("1 saat sonra: {0} ({1})", m.name, slot), m.doseText,
+                            listOf(action(ctx, t("Aldım"), ActionReceiver.TAKE, pid, medId, slot, nid, 1, date), action(ctx, t("Atla"), ActionReceiver.SKIP, pid, medId, slot, nid, 3, date)),
+                            tab = 2, pid = pid)) Scheduler.markRang(ctx, pid, medId, date, slot)
                 }
             }
             Scheduler.K_DAILY_CHECK -> Checks.daily(ctx, pid)
@@ -94,10 +111,10 @@ class AlarmReceiver : BroadcastReceiver() {
         StatusService.ensure(ctx)
     }
 
-    private fun action(ctx: Context, title: String, act: String, pid: String, medId: String, slot: String, nid: Int, k: Int): NotificationCompat.Action {
+    private fun action(ctx: Context, title: String, act: String, pid: String, medId: String, slot: String, nid: Int, k: Int, date: String = ""): NotificationCompat.Action {
         val i = Intent(ctx, ActionReceiver::class.java).apply {
             action = "$act.$pid.$medId.$slot"
-            putExtra("act", act); putExtra("pid", pid); putExtra("medId", medId); putExtra("slot", slot); putExtra("nid", nid)
+            putExtra("act", act); putExtra("pid", pid); putExtra("medId", medId); putExtra("slot", slot); putExtra("nid", nid); putExtra("date", date)
         }
         val p = PendingIntent.getBroadcast(ctx, (pid + medId + slot + k).hashCode(), i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return NotificationCompat.Action(0, title, p)
@@ -114,7 +131,7 @@ class ActionReceiver : BroadcastReceiver() {
         val medId = intent.getStringExtra("medId") ?: ""
         val slot = intent.getStringExtra("slot") ?: ""
         val nid = intent.getIntExtra("nid", 0)
-        val today = LocalDate.now()
+        val today = intent.getStringExtra("date")?.takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) } ?: LocalDate.now()
         when (intent.getStringExtra("act")) {
             TAKE -> Actions.setDose(medId, today, slot, DoseStatus.TAKEN, pid)
             SKIP -> Actions.setDose(medId, today, slot, DoseStatus.SKIPPED, pid)

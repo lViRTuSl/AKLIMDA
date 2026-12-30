@@ -147,6 +147,23 @@ fun SettingsScreen(data: AppData, nav: Nav, modifier: Modifier) {
             ProfilesSection(nav)
         }
         ExpandSection("🔔 " + t("Hatırlatmalar")) {
+            Section("💊 " + t("Sıradaki ilaç dozu")) {
+                SwitchRow(t("Bildirim alanında göster"), s.doseCard, t("Doza 1 saat kala sessizce yazar")) { on -> Actions.settings { it.copy(doseCard = on) } }
+                Text(t("Sesli bildirim"), Modifier.padding(top = 8.dp))
+                val sound = if (!s.on(RType.MEDS)) "off" else if (s.doseBefore) "before" else "at"
+                SingleChips(listOf("at" to t("Doz saatinde"), "before" to t("1 saat önce"), "off" to t("Kapalı")), sound) { v ->
+                    Actions.settings { it.copy(doseBefore = if (v == "off") it.doseBefore else v == "before", reminders = it.reminders + (RType.MEDS to (v != "off"))) }
+                }
+                Text(when (sound) {
+                    "at" -> t("İlaç saatinde sesli bildirim gelir.")
+                    "before" -> t("Ses ilaç saatinden 1 saat önce çalar; ilaç saatinde sessiz bildirim gelir.")
+                    else -> t("İlaç için hiç sesli bildirim gelmez.")
+                }, style = MaterialTheme.typography.bodySmall, color = if (sound == "off") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                if (sound != "off") {
+                    Stepper(t("İlaç erteleme"), s.snoozeMin, 5..60, step = 5, suffix = t(" dk")) { v -> Actions.settings { it.copy(snoozeMin = v) } }
+                    if (sound == "at") SwitchRow(t("Alarm gibi tam ekran ilaç hatırlatması"), s.medAlarm, t("Ekran kilitliyken de fotoğraflı hatırlatma açılır; Aldım/Ertele/Atla tek dokunuş")) { on -> Actions.settings { it.copy(medAlarm = on) } }
+                }
+            }
             Section(t("Hatırlatmalar")) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TimeButton(t("Uyanış"), s.wake) { v -> Actions.settings { it.copy(wake = v) } }
@@ -155,8 +172,6 @@ fun SettingsScreen(data: AppData, nav: Nav, modifier: Modifier) {
                 TimeButton(t("Günlük kayıt saati"), s.dailyLogTime) { v -> Actions.settings { it.copy(dailyLogTime = v) } }
                 Stepper(t("Regl yaklaşıyor (kaç gün önce)"), s.periodSoonDays, 1..7, suffix = t(" gün")) { v -> Actions.settings { it.copy(periodSoonDays = v) } }
                 Stepper(t("Ped/tampon hatırlatma"), s.tamponHours, 2..8, suffix = t(" sa")) { v -> Actions.settings { it.copy(tamponHours = v) } }
-                Stepper(t("İlaç erteleme"), s.snoozeMin, 5..60, step = 5, suffix = t(" dk")) { v -> Actions.settings { it.copy(snoozeMin = v) } }
-                SwitchRow(t("Alarm gibi tam ekran ilaç hatırlatması"), s.medAlarm, t("Ekran kilitliyken de fotoğraflı hatırlatma açılır; Aldım/Ertele/Atla tek dokunuş")) { on -> Actions.settings { it.copy(medAlarm = on) } }
                 if (s.has(Module.WATER)) {
                     Stepper(t("Su hedefi"), s.waterGoal, 1000..4000, step = 250, suffix = t(" ml")) { v -> Actions.settings { it.copy(waterGoal = v) } }
                     Stepper(t("Bardak"), s.waterStep, 100..750, step = 50, suffix = t(" ml")) { v -> Actions.settings { it.copy(waterStep = v) } }
@@ -164,7 +179,7 @@ fun SettingsScreen(data: AppData, nav: Nav, modifier: Modifier) {
                 }
                 if (s.has(Module.EXERCISE)) Stepper(t("Hareket hatırlatma aralığı"), s.moveEveryH, 1..4, suffix = t(" sa")) { v -> Actions.settings { it.copy(moveEveryH = v) } }
                 val cycleTypes = setOf(RType.PERIOD_SOON, RType.PERIOD_START_ASK, RType.PERIOD_LATE, RType.PERIOD_END_ASK, RType.PMS, RType.SYMPTOM_FORECAST, RType.FERTILE, RType.BBT, RType.TAMPON, RType.PREG_TEST)
-                RType.entries.filter { s.cycleOn || it !in cycleTypes }.forEach { t ->
+                RType.entries.filter { it != RType.MEDS && (s.cycleOn || it !in cycleTypes) }.forEach { t ->
                     SwitchRow(t.label, s.on(t)) { on -> Actions.settings { it.copy(reminders = it.reminders + (t to on)) } }
                 }
             }

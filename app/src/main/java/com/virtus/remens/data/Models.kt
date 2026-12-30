@@ -129,6 +129,10 @@ data class Settings(
     val nanoOn: Boolean = true,
     val pregDone: Set<String> = emptySet(),
     val medAlarm: Boolean = false,
+    /** Sıradaki dozu 1 saat kala bildirim alanında sessizce göster. */
+    val doseCard: Boolean = true,
+    /** Sesli ilaç bildirimi doz saatinde değil 1 saat önce çalsın (tamamen kapatma: RType.MEDS = false). */
+    val doseBefore: Boolean = false,
     val prayerOn: Boolean = false,
     val prayerKeys: Set<String> = setOf("imsak", "ogle", "ikindi", "aksam", "yatsi"),
     val prayerOnTime: Boolean = true,

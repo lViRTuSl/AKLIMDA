@@ -17,6 +17,7 @@ import com.virtus.remens.data.L.t
 import com.virtus.remens.data.L.tf
 import com.virtus.remens.data.Repo
 import com.virtus.remens.domain.CycleEngine
+import com.virtus.remens.domain.DoseItem
 import com.virtus.remens.domain.MedEngine
 import com.virtus.remens.prayer.PrayerCalc
 import com.virtus.remens.prayer.PrayerNotify
@@ -25,13 +26,13 @@ import com.virtus.remens.prayer.PrayerRepo
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.LocalTime
 
 /**
  * Bildirim alanında kalıcı, sessiz durum kartı. Ön plan hizmeti olduğu için Xiaomi/Oppo/Huawei gibi
  * telefonlarda uygulamanın arka planda kapatılmasını engeller; ayrıca alarmları düzenli olarak yeniden kurar
  * (bazı telefonlar uygulamayı "temizleyince" kurulu alarmları da siler).
- * İçerik: namaz açıksa sıradaki vakit ve geri sayım, kapalıysa sıradaki ilaç dozu ve günün özeti.
+ * İçerik: namaz açıksa sıradaki vakit ve geri sayım; sıradaki ilaç dozu yalnız son 1 saatte (ayarı açıksa) yazılır.
+ * "Sürekli kal" kapalıysa kart yalnız doza 1 saat kala çıkar, sonra kaybolur.
  */
 class StatusService : Service() {
     companion object {
@@ -39,7 +40,7 @@ class StatusService : Service() {
 
         fun ensure(ctx: Context) {
             val s = runCatching { Repo.data.value.settings }.getOrNull() ?: return
-            if (!s.keepAlive || !s.onboarded) { stop(ctx); return }
+            if (!s.onboarded || (!s.keepAlive && doses().isEmpty())) { stop(ctx); return }
             runCatching {
                 val i = Intent(ctx, StatusService::class.java)
                 if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i)
@@ -48,12 +49,21 @@ class StatusService : Service() {
 
         fun stop(ctx: Context) { runCatching { ctx.stopService(Intent(ctx, StatusService::class.java)) } }
 
+        /** Bildirim alanında gösterilecek dozlar: ayar kapalıysa ya da doza 1 saatten çok varsa boş. */
+        private fun doses(): List<DoseItem> = runCatching {
+            val d = Repo.data.value
+            val hidden = d.settings.pinHash.isNotEmpty() && d.settings.discreet
+            if (d.settings.doseCard && !hidden) MedEngine.upcoming(d, CycleEngine.analyze(d), LocalDateTime.now()) else emptyList()
+        }.getOrDefault(emptyList())
+
         /** Bildirim içeriği: (başlık, kısa metin, uzun metin, açılacak sekme). */
         fun content(ctx: Context): Array<Any> {
             val d = Repo.data.value
             val s = d.settings
             if (s.pinHash.isNotEmpty() && s.discreet) return arrayOf<Any>(L.brand, t("Hatırlatmalar açık"), "", 0)
             val now = LocalDateTime.now()
+            val dose = doses()
+            val names = dose.joinToString(", ") { it.med.name }
             if (s.prayerOn) {
                 val days = (0..1L).mapNotNull { PrayerRepo.day(ctx, LocalDate.now().plusDays(it), s.hijriAdj) }
                 val next = PrayerPlan.nextOf(days, now)
@@ -71,29 +81,28 @@ class StatusService : Service() {
                     val text = if (h > 0) tf("{0} sa {1} dk kaldı", h, m) else tf("{0} dk kaldı", m)
                     val all = PrayerCalc.keys.mapIndexed { k, key -> PrayerNotify.name(key).substringBefore(" (") + " " + d0.times[k] }.joinToString(" · ")
                     val place = PrayerRepo.loc(ctx)?.place?.substringBefore(',') ?: ""
+                    if (dose.isNotEmpty()) return arrayOf<Any>(title, "$text · 💊 ${dose.first().slot} $names",
+                        "$text · $place\n💊 " + tf("Sıradaki doz: {0} · {1}", dose.first().slot, names) + "\n$all", 5)
                     return arrayOf<Any>(title, "$text · $place", "$text · $place\n$all", 5)
                 }
             }
-            // Namaz kapalı: sıradaki ilaç ve günün özeti
+            // Namaz kapalı: son 1 saatte sıradaki ilaç, yoksa yalnız günün özeti
             val info = CycleEngine.analyze(d)
             val plan = MedEngine.plan(d, info, LocalDate.now())
-            val nowT = LocalTime.now()
-            val pending = plan.filter { it.event == null }.sortedBy { it.time ?: LocalTime.MAX }
-            val nextDose = pending.firstOrNull { (it.time ?: LocalTime.MAX) >= nowT.minusMinutes(60) } ?: pending.firstOrNull()
             val title = when {
-                nextDose != null -> "💊 " + tf("Sıradaki doz: {0} · {1}", nextDose.slot, nextDose.med.name)
-                plan.isNotEmpty() -> "💊 " + t("Bugünkü ilaçlar tamamlandı ✓")
+                dose.isNotEmpty() -> "💊 " + tf("Sıradaki doz: {0} · {1}", dose.first().slot, names)
+                s.doseCard && plan.isNotEmpty() && plan.all { it.event != null } -> "💊 " + t("Bugünkü ilaçlar tamamlandı ✓")
                 else -> L.brand
             }
             val parts = mutableListOf<String>()
-            if (plan.isNotEmpty()) parts += tf("{0} / {1} alındı", plan.count { it.event != null }, plan.size)
+            if (dose.isNotEmpty() && plan.isNotEmpty()) parts += tf("{0} / {1} alındı", plan.count { it.event != null }, plan.size)
             if (s.cycleOn && info.hasData) parts += when {
                 s.goal == com.virtus.remens.data.Goal.PREGNANT -> CycleEngine.pregnancyWeek(d)?.let { tf("{0}. hafta", it.first) } ?: ""
                 info.inPeriod -> tf("Regl {0}. gün", info.periodDay)
                 else -> tf("Döngü {0}. gün", info.cycleDay)
             }
             val text = parts.filter { it.isNotBlank() }.joinToString(" · ").ifBlank { t("Hatırlatmalar açık") }
-            return arrayOf<Any>(title, text, text, if (nextDose != null) 2 else 0)
+            return arrayOf<Any>(title, text, text, if (dose.isNotEmpty()) 2 else 0)
         }
     }
 
@@ -115,6 +124,8 @@ class StatusService : Service() {
 
     private val tick = object : Runnable {
         override fun run() {
+            // "Sürekli kal" kapalıyken kart yalnız doz için açılır; doz bitince kapanır
+            if (!Repo.data.value.settings.keepAlive && doses().isEmpty()) { stopSelf(); return }
             runCatching { androidx.core.app.NotificationManagerCompat.from(this@StatusService).notify(NID, build()) }
             // 30 dakikada bir alarmları tazele (bazı telefonlar uygulamayı temizlerken alarmları da siler)
             if (++ticks % 30 == 0) Thread { runCatching { Scheduler.rescheduleAll(applicationContext) } }.start()
