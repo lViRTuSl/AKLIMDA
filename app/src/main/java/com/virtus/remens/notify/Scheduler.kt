@@ -42,7 +42,7 @@ object Scheduler {
 
     fun medCode(id: String) = 10_000 + abs(id.hashCode() % 40_000)
     fun snoozeCode(id: String) = 60_000 + abs(id.hashCode() % 40_000)
-    private fun preCode(id: String) = 400_000 + abs(id.hashCode() % 40_000)
+    fun preCode(id: String) = 400_000 + abs(id.hashCode() % 40_000)
     private fun apptCode(id: String, k: Int) = 100_000 + abs(id.hashCode() % 40_000) * 2 + k
     /** Her profilin alarm/bildirim kimlikleri ayrı aralıkta. */
     fun offset(pid: String): Int = Repo.profiles.value.list.indexOfFirst { it.id == pid }.coerceAtLeast(0) * 1_000_000

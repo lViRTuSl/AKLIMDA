@@ -38,6 +38,7 @@ class AlarmReceiver : BroadcastReceiver() {
                     val followUp = intent.getStringExtra("followUp") == "true"
                     // Sesli bildirim 1 saat önce çaldıysa doz saatinde sessiz: aynı doz için çift ses olmasın
                     val quiet = s.doseBefore && intent.getStringExtra("kind") == Scheduler.K_MED && Scheduler.rang(ctx, pid, medId, today.toString(), slot)
+                    if (quiet) Notifier.cancel(ctx, Scheduler.offset(pid) + Scheduler.preCode(medId))
                     // İlk hatırlatmadan 30 dk sonra alınmadıysa otomatik bir kez daha hatırlat
                     if (intent.getStringExtra("kind") == Scheduler.K_MED) Scheduler.snoozeMed(ctx, pid, medId, slot, 30, followUp = true)
                     val food = if (m.food != FoodRule.ANY) " · ${m.food.label}" else ""
@@ -66,7 +67,8 @@ class AlarmReceiver : BroadcastReceiver() {
                 // Geç kalan ön uyarı çalmaz; doz saatindeki sesli bildirim devreye girer
                 if (m != null && s.doseBefore && s.on(RType.MEDS) && MedEngine.event(d, medId, day, slot) == null &&
                     java.time.LocalDateTime.now().isBefore(java.time.LocalDateTime.of(day, MedEngine.t(slot)))) {
-                    val nid = Scheduler.offset(pid) + Scheduler.medCode(medId)
+                    // Ayrı kimlik: aynı ilacın henüz işaretlenmemiş önceki dozunun bildirimini silmesin
+                    val nid = Scheduler.offset(pid) + Scheduler.preCode(medId)
                     if (Notifier.show(ctx, nid, Notifier.CH_MEDS, "💊 " + tf("1 saat sonra: {0} ({1})", m.name, slot), m.doseText,
                             listOf(action(ctx, t("Aldım"), ActionReceiver.TAKE, pid, medId, slot, nid, 1, date), action(ctx, t("Atla"), ActionReceiver.SKIP, pid, medId, slot, nid, 3, date)),
                             tab = 2, pid = pid)) Scheduler.markRang(ctx, pid, medId, date, slot)
