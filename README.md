@@ -111,9 +111,8 @@ Sürümler GitHub'daki "Sürümü imzala ve yayınla" iş akışıyla imzalanır
 - GitHub'dan otomatik güncelleme: uygulama `release/update.json` dosyasını kontrol eder, yeni sürümde `release/AKLIMDA.apk`'yı indirip kurulum ekranını açar.
 
 ### Yeni sürüm yayımlama
-1. `app/build.gradle.kts` içinde `versionCode` ve `versionName`'i artır.
-2. `./gradlew :app:assembleRelease` ile imzalı APK'yı derle (aynı imza anahtarıyla).
-3. APK'yı `release/AKLIMDA.apk` olarak kopyala, `release/update.json` içindeki `versionCode`, `versionName` ve notları güncelle, gönder (push).
+1. `app/build.gradle.kts` içinde `versionCode` ve `versionName`'i artır, sürüm notunu `tools/surum_notu.json` içine yaz, `main`'e gönder.
+2. GitHub'da "Sürümü imzala ve yayınla" iş akışını çalıştır; imzalar, imzayı yayındakiyle karşılaştırır ve `release/` klasörünü günceller.
 
 ## 2.2
 - Hibrit karekod/barkod ile ilaç bulma: cihazdaki TİTCK ilaç listesi (Excel/CSV, Ben > İlaç listesi) + Gemini ile Google Arama (kullanıcının API anahtarı) + "Web'de ara". Sonuçlar kullanıcıya seçenek olarak sunulur.
