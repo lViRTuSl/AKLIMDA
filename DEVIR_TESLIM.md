@@ -82,6 +82,8 @@ Anahtar `keystore/remens-release.jks`, bilgileri `keystore.properties` dosyasın
 
 **Anahtarın yeri (30 Aralık 2026, sahibinin kararı):** Google Drive'da "İmza Anahtarları (paylaşma)\AKLIMDA" klasörü; `remens-release.jks` ve `keystore.properties` orada. Öteki uygulamaların anahtarları gibi bundan sonra Drive'da saklanır; depoya, belgeye ya da mesaja kopyalanmaz.
 
+**Ortak biçim (sahibinin isteği, 30 Aralık 2026; paket henüz oluşturulmadı):** "İmza Anahtarları (paylaşma)" ana klasöründe `AKLIMDA-IMZA_PAKETI.txt`. ViDDoWN'daki gibi tar.gz'nin base64 metnidir: `eski.jks` + `bilgi.env` (`ESKI_AD`, `ESKI_PAROLA`, `ESKI_ANAHTAR_PAROLA`). Fark: AKLIMDA'nın tek anahtarı vardır, `yeni.p12` ve geçiş bilgisi yoktur; ViDDoWN'ın iki anahtarlı `imzala.sh` betiği burada olduğu gibi kullanılamaz. Paketi sahibi kendi bilgisayarında betikle oluşturur; GitHub gizli değerinin adı `IMZA_PAKETI` olacak, `build.yml` buna göre değişecek.
+
 Proje kanalındaki bulut oturumu Android araçlarının ve GitHub derleme çıktılarının indirildiği adreslere erişemiyor; orada APK derlenip imzalanamaz. Yayın ya bu erişimi olan bir ortamda ya da gizli değerler eklenerek GitHub derlemesinde yapılır. Yeni anahtar üretilirse hiçbir kurulu uygulama güncellenemez.
 
 ## 8. Sahibinin kararları
@@ -107,7 +109,7 @@ Proje kanalındaki bulut oturumu Android araçlarının ve GitHub derleme çıkt
 
 ## 10. Açık işler
 
-1. İmza anahtarının GitHub gizli değerlerine (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`) eklenmesi (sahibinin kararını bekliyor; Drive yedeği tamam).
+1. `AKLIMDA-IMZA_PAKETI.txt` paketinin oluşturulması ve `IMZA_PAKETI` gizli değeri olarak GitHub'a eklenmesi (sahibinin adımı; asıl iki dosyanın Drive yedeği tamam).
 2. 4.4.0'ın yayını: `main`'i yayındaki anahtarla imzala, imzalı APK'nın sertifikasını `release/AKLIMDA.apk` ile karşılaştır, `release/` klasörünü güncelle.
 3. İstenirse Google Play hazırlığı.
 4. Etkileşim kurallarının uzman gözden geçirmesi.
