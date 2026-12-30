@@ -13,7 +13,7 @@ Android regl/döngü takibi, ilaç ve takviye hatırlatıcısı, sağlık takibi
 - Gereksinim: JDK 17, Android SDK platform 36 (compileSdk 36, targetSdk 35, minSdk 26; saat minSdk 30).
 
 ## İmza anahtarı
-Sürüm APK'ları `keystore/remens-release.jks` ile imzalanır; şifreler `keystore.properties` dosyasındadır. Bu iki dosya **GitHub'a yüklenmez** (`.gitignore`). Kaybedilirse aynı uygulamanın güncellemesi yayınlanamaz; güvenli bir yerde yedekle. GitHub Actions'ta imzalı derleme için depo sırlarına `KEYSTORE_BASE64` (jks dosyasının base64 hali) ve `KEYSTORE_PASSWORD` ekle; yoksa iş akışı imzasız derler.
+Sürümler GitHub'daki "Sürümü imzala ve yayınla" iş akışıyla imzalanır; anahtar depoda değil, `IMZA_PAKETI` gizli değerindedir. Ayrıntı: `DEVIR_TESLIM.md` bölüm 6 ve 7.
 
 ## Yapı
 - `data/` modeller, şifreli depolama (Android Keystore AES-256-GCM), ilaç listesi (~100 kayıt)
