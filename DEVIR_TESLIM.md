@@ -18,7 +18,7 @@ Uygulama tıbbi cihaz değildir, doğum kontrol yöntemi olarak sunulmaz. Etkile
 
 ## 2. Şu anki durum
 
-- Yayındaki sürüm 4.3.0'dır (`release/`). `main`'deki kod 4.4.0'dır (`versionCode` 20) ama **yayınlanmadı**: sahibi 30 Aralık 2026'da yayını onayladı, imza anahtarı bekleniyor (bölüm 7).
+- Yayındaki sürüm 4.3.0'dır (`release/`). `main`'deki kod 4.4.0'dır (`versionCode` 20) ama **yayınlanmadı**: sahibi 30 Aralık 2026'da yayını onayladı, imzalama ve yayın adımı bekliyor (bölüm 7).
 - GitHub "Releases" kullanılmaz: APK `release/AKLIMDA.apk`, sürüm bilgisi `release/update.json` içindedir.
 - TİTCK ilaç listesi (~23.200 satır) her pazartesi kendiliğinden güncellenir; son güncelleme 28 Aralık 2026.
 - **Yeni sürüm çıkarmanın ön koşulu imza anahtarıdır:** GitHub'da ekli değildir (bölüm 7).
@@ -80,9 +80,9 @@ Kotlin 2.3 + Jetpack Compose, compileSdk 36, targetSdk 35, minSdk 26, JDK 17.
 
 Anahtar `keystore/remens-release.jks`, bilgileri `keystore.properties` dosyasındadır; ikisi de `.gitignore` içindedir ve depoda yoktur. Anahtar paketi projenin 2.0 sürümüyle sahibine teslim edildi. İş akışı `KEYSTORE_BASE64` ve `KEYSTORE_PASSWORD` gizli değerleri varsa imzalayacak biçimde yazılmıştır, ancak **21 Aralık 2026 çalışmasında imza adımı atlandı: bu değerler depoya eklenmemiş.** Bugüne kadarki sürümler GitHub dışında imzalandı.
 
-30 Aralık 2026'da sahibinin onayıyla Drive'da arandı, bulunamadı: ortak anahtar klasöründe yalnız başka uygulamaların anahtarları var. Paketin adı `ReMeNS-imza-anahtari.zip`; 2.0 sürümünün hazırlandığı claude.ai sohbetinde sahibine verildi.
+**Anahtarın yeri (30 Aralık 2026, sahibinin kararı):** Google Drive'da "İmza Anahtarları (paylaşma)\AKLIMDA" klasörü; `remens-release.jks` ve `keystore.properties` orada. Öteki uygulamaların anahtarları gibi bundan sonra Drive'da saklanır; depoya, belgeye ya da mesaja kopyalanmaz.
 
-Sonuç: yeni bir oturumda sürüm çıkarmak için önce sahibinden anahtarın yerini öğrenmek ya da değerleri GitHub'a eklemesini istemek gerekir. Yeni anahtar üretilirse hiçbir kurulu uygulama güncellenemez.
+Proje kanalındaki bulut oturumu Android araçlarının ve GitHub derleme çıktılarının indirildiği adreslere erişemiyor; orada APK derlenip imzalanamaz. Yayın ya bu erişimi olan bir ortamda ya da gizli değerler eklenerek GitHub derlemesinde yapılır. Yeni anahtar üretilirse hiçbir kurulu uygulama güncellenemez.
 
 ## 8. Sahibinin kararları
 
@@ -107,8 +107,8 @@ Sonuç: yeni bir oturumda sürüm çıkarmak için önce sahibinden anahtarın y
 
 ## 10. Açık işler
 
-1. İmza anahtarının ortak yedek yerine alınması ve GitHub gizli değerlerine (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`) eklenmesi (sahibinin adımı).
-2. Ardından 4.4.0'ın yayını: iş akışını elle çalıştır, imzalı APK'nın sertifikasını `release/AKLIMDA.apk` ile karşılaştır, `release/` klasörünü güncelle.
+1. İmza anahtarının GitHub gizli değerlerine (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`) eklenmesi (sahibinin kararını bekliyor; Drive yedeği tamam).
+2. 4.4.0'ın yayını: `main`'i yayındaki anahtarla imzala, imzalı APK'nın sertifikasını `release/AKLIMDA.apk` ile karşılaştır, `release/` klasörünü güncelle.
 3. İstenirse Google Play hazırlığı.
 4. Etkileşim kurallarının uzman gözden geçirmesi.
 
@@ -116,7 +116,7 @@ Sonuç: yeni bir oturumda sürüm çıkarmak için önce sahibinden anahtarın y
 
 En yeni üstte. Her iş buraya tarihli olarak eklenir. (TİTCK listesinin haftalık otomatik güncellemesi yazılmaz.)
 
-- **2026-12-30 · 4.4.0 (yayınlanmadı)** Sahibinin isteği: sıradaki doz saatlerce önceden bildirimde durmasın; yalnız 1 saat kala bildirim alanında sessizce yazsın; sesli bildirim ayrı ayarlansın (1 saat önce / doz saatinde / kapalı). Yapıldı: `MedEngine.upcoming`, `StatusService`, `Scheduler` (`K_MED_PRE`), `Receivers`, ayar ekranında "Sıradaki ilaç dozu" bölümü (ilaç erteleme ve tam ekran seçeneği de buraya alındı, eski "İlaç ve takviye hatırlatmaları" anahtarının yerini "Sesli bildirim" aldı), kılavuz ve İngilizce metinler. Varsayılanlar: kart açık, ses doz saatinde; mevcut kullanıcıların sesi değişmez. "1 saat önce" bildiriminin kimliği doz bildiriminden ayrıdır ki önceki işaretsiz dozun bildirimini silmesin. Sahibi yayını onayladı; imza anahtarı Drive'da bulunamadığı için sürüm çıkmadı. Deneme: birim testi (1 saat sınırı, aynı saatte iki ilaç, işaretlenen doz, gece yarısı) ve GitHub derlemesi. Gerçek telefonda denenmedi.
+- **2026-12-30 · 4.4.0 (yayınlanmadı)** Sahibinin isteği: sıradaki doz saatlerce önceden bildirimde durmasın; yalnız 1 saat kala bildirim alanında sessizce yazsın; sesli bildirim ayrı ayarlansın (1 saat önce / doz saatinde / kapalı). Yapıldı: `MedEngine.upcoming`, `StatusService`, `Scheduler` (`K_MED_PRE`), `Receivers`, ayar ekranında "Sıradaki ilaç dozu" bölümü (ilaç erteleme ve tam ekran seçeneği de buraya alındı, eski "İlaç ve takviye hatırlatmaları" anahtarının yerini "Sesli bildirim" aldı), kılavuz ve İngilizce metinler. Varsayılanlar: kart açık, ses doz saatinde; mevcut kullanıcıların sesi değişmez. "1 saat önce" bildiriminin kimliği doz bildiriminden ayrıdır ki önceki işaretsiz dozun bildirimini silmesin. Sahibi yayını onayladı; imza anahtarını Drive'daki ortak klasöre koydu; bulut oturumu derleme çıktısını indiremediği için sürüm henüz çıkmadı. Deneme: birim testi (1 saat sınırı, aynı saatte iki ilaç, işaretlenen doz, gece yarısı) ve GitHub derlemesi. Gerçek telefonda denenmedi.
 - **2026-12-30** Devir belgesi, `AGENTS.md` ve `CLAUDE.md` eklendi. Kod değişmedi, sürüm çıkmadı.
 - **2026-12-21 · 4.3.0** Kalıcı durum bildirimi, arka planda kapanmayı önleme.
 - **2026-12-14 · 4.2.0** İlaç ekleme sihirbazı, sade Ben sayfası, önerilen ayarlar.
