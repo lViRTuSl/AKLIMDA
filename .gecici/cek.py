@@ -28,8 +28,9 @@ seed(g='male',tab=5)
 def cal(): return 'ServiceRecord' in sh(f'dumpsys activity services {P}/.prayer.PrayerAlarmService')
 import calendar
 def saat(h,m,sn): sh('date @%d'%(calendar.timegm((2027,1,2,h,m,sn))-10800)); time.sleep(1); print('saat:',sh('date').strip())
-saat(6,6,35); time.sleep(50); print('06:07 imsakta çaldı mı:',cal(),sh('date').strip()); shot('50-imsak')
-saat(6,38,35); time.sleep(8); print('06:38 çaldı mı:',cal()); time.sleep(30); print('06:39 ezan saatinde çaldı mı:',cal(),sh('date').strip()); shot('51-alarm')
+def kur(): print([l.strip() for k,l in enumerate(L) if k and 'remens.ALARM.3001' in L[k-1]][:2]) if (L:=sh('dumpsys alarm').splitlines()) else None
+saat(6,5,30); time.sleep(3); kur(); time.sleep(105); print('06:07 imsakta çaldı mı:',cal(),sh('date').strip())
+saat(6,37,10); time.sleep(3); kur(); time.sleep(97); print('06:38 çaldı mı:',cal(),sh('date').strip()); time.sleep(20); print('06:39 ezan saatinde çaldı mı:',cal(),sh('date').strip()); shot('51-alarm')
 sh('cmd statusbar expand-notifications'); time.sleep(2); shot('52-bildirim'); sh('cmd statusbar collapse')
-sh('input keyevent 224'); sh(f'pm clear {P}'); sh(f'am start -W -n {P}/.ui.MainActivity'); time.sleep(5); tap('Woman'); time.sleep(1); shot('60-kurulum')
+sh('input keyevent 224'); sh(f'pm clear {P}'); sh(f'am start -W -n {P}/.ui.MainActivity'); time.sleep(5); tap('Woman'); time.sleep(1); tap('Period / cycle tracking'); shot('60-kurulum')
 print(sh('logcat -d -s AndroidRuntime:E')[-3000:])
