@@ -1,5 +1,5 @@
 {
   "versionName": "4.5.0",
-  "notes": "Sabah alarmı artık imsakta değil, ezan saatinde çalar (Hanefi mezhebine göre: güneş doğmadan 60 dakika önce). İmsakta çalsın istersen: Ayarlar > Namaz. Ayarlar da baştan düzenlendi: tek sayfa, büyük sekmeler, büyük düğmeler. Regl ayarları ayrı sekmede; kullanmayan görmez.",
-  "notesEn": "The Fajr alarm now rings at adhan time instead of imsak (Hanafi school: 60 minutes before sunrise). Prefer imsak? Settings > Prayer. Settings are redesigned too: one page, large tabs, large buttons. Period settings have their own tab, hidden if you don't use them."
+  "notes": "Sabah alarmı artık imsakta değil, ezan saatinde çalar (Hanefi mezhebine göre: güneş doğmadan 60 dakika önce). İmsakta çalsın istersen: Ayarlar > Namaz. Namaz alarmı daha sağlam: telefon yeniden başlayıp ekran kilidi açılmadan da çalar, kaçan alarm 30 dakika içinde telafi edilir. Ayarlar da baştan düzenlendi: tek sayfa, büyük sekmeler, büyük düğmeler. Regl ayarları ayrı sekmede; kullanmayan görmez.",
+  "notesEn": "The Fajr alarm now rings at adhan time instead of imsak (Hanafi school: 60 minutes before sunrise). Prefer imsak? Settings > Prayer. The prayer alarm is sturdier: it rings after a restart even before the screen is unlocked, and a missed alarm is made up within 30 minutes. Settings are redesigned too: one page, large tabs, large buttons. Period settings have their own tab, hidden if you don't use them."
 }

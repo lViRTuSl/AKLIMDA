@@ -97,12 +97,14 @@ object Guide {
             "Ayarlar > Bildirim'e dokun. ❌ görünen satırlarda \"Düzelt\"e bas; hepsi ✅ olmalı.",
             "Telefon ayarlarında AKLIMDA'yı pil optimizasyonundan çıkar (özellikle Xiaomi, Huawei, Samsung).",
             "Ayarlar'da ilgili sekmede (İlaç, Namaz, Sağlık) hatırlatmanın açık olduğunu kontrol et.",
-            "Telefonu yeniden başlattıktan sonra hatırlatmalar otomatik yeniden kurulur."
+            "Telefonu yeniden başlattıktan sonra hatırlatmalar otomatik yeniden kurulur; namaz alarmı ekran kilidini açmasan da çalar.",
+            "Telefon tamamen kapalıysa ya da telefon ayarlarından \"Durmaya zorla\" denmişse alarm çalamaz; uygulamayı bir kez aç. 30 dakika içinde açarsan kaçan alarm çalar."
         ), "If notifications don't arrive", listOf(
             "Tap Settings > Alerts. Press \"Fix\" on any line with ❌; all should be ✅.",
             "In phone settings, exclude AKLIMDA from battery optimisation (especially Xiaomi, Huawei, Samsung).",
             "Check that the reminder is switched on in its Settings tab (Medicine, Prayer, Health).",
-            "Reminders are set up again automatically after a restart."
+            "Reminders are set up again automatically after a restart; the prayer alarm rings even before you unlock the screen.",
+            "If the phone is fully off or the app was force-stopped, alarms can't ring; open the app once. If you do within 30 minutes, the missed alarm rings."
         )),
         GuideItem("💧", "Su, egzersiz, uyku ve sağlık takibi", listOf(
             "Ayarlar > Sağlık'tan istediğin takibi aç (su, egzersiz, uyku, kilo, tansiyon, cilt, tahliller, randevular).",

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import com.virtus.remens.data.Goal
+import com.virtus.remens.data.L.t
 import com.virtus.remens.data.Module
 import com.virtus.remens.data.RType
 import com.virtus.remens.data.Repo
@@ -39,6 +40,28 @@ object Scheduler {
 
     private const val PREFS = "scheduler"
     private const val KEY_CODES = "codes"
+    private const val KEY_DUE = "due"
+    private const val KEY_DONE = "done"
+    /** Kaçan alarmın telafisi için kod kayması (profil aralığı 1.000.000 içinde boş bölge). */
+    private const val MISSED = 500_000
+    private val mustRing = setOf(K_PRAYER, K_MED)
+    private val doneLock = Any()
+
+    /** Kurulacak bir alarm. */
+    private class Plan(val at: LocalDateTime, val kind: String, val extras: Map<String, String>)
+
+    /** Çalan alarmlar: "anahtar|açılıştan beri geçen süre". */
+    private fun doneLines(ctx: Context): List<String> = (ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_DONE, "") ?: "").lines().filter { it.isNotBlank() }
+
+    /** Alarm çalarken çağrılır; bu alarm daha önce çaldıysa false (aynı vakit iki kez çalmasın). */
+    fun claim(ctx: Context, key: String): Boolean = synchronized(doneLock) {
+        val d = doneLines(ctx)
+        val up = android.os.SystemClock.elapsedRealtime()
+        // 2 dakika içinde aynı alarm ikinci kez gelirse susar; saat geri alınıp vakit yeniden yaşanırsa yine çalar
+        if (d.any { it.substringBefore('|') == key && up - (it.substringAfter('|').toLongOrNull() ?: 0L) in 0..120_000L }) return false
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_DONE, (d.takeLast(60) + "$key|$up").joinToString("\n")).commit()
+        true
+    }
 
     fun medCode(id: String) = 10_000 + abs(id.hashCode() % 40_000)
     fun snoozeCode(id: String) = 60_000 + abs(id.hashCode() % 40_000)
@@ -126,29 +149,55 @@ object Scheduler {
 
     @Synchronized
     fun rescheduleAll(ctx: Context) {
-        val want = LinkedHashMap<Int, Pair<LocalDateTime, Intent>>()
+        val want = LinkedHashMap<Int, Plan>()
         Repo.profiles.value.list.forEach { p -> collect(ctx, p.id, want) }
         val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // Saati geçmiş ama çalmamış alarmlar (son 30 dk): birazdan çal
+        val missed = DueList.missed(DueList.decode(prefs.getString(KEY_DUE, "") ?: ""), doneLines(ctx).map { it.substringBefore('|') }.toSet() + com.virtus.remens.prayer.LockedAlarm.rung(ctx), System.currentTimeMillis())
+        missed.forEach { want[it.code + MISSED] = Plan(LocalDateTime.now().plusSeconds(2), it.kind, it.extras) }
         val prev = prefs.getStringSet(KEY_CODES, emptySet())!!.mapNotNull { it.toIntOrNull() }
         val am = ctx.getSystemService(AlarmManager::class.java)!!
         prev.filter { it !in want.keys }.forEach { code ->
             am.cancel(pi(ctx, code, Intent(ctx, AlarmReceiver::class.java).apply { action = "com.virtus.remens.ALARM.$code" }))
         }
-        want.forEach { (code, v) -> setAlarm(ctx, code, v.first, v.second) }
-        prefs.edit().putStringSet(KEY_CODES, want.keys.map { it.toString() }.toSet()).apply()
+        want.forEach { (code, v) -> setAlarm(ctx, code, v.at, intent(ctx, code, v.kind, v.extras)) }
+        val due = want.filter { (code, v) -> v.kind in mustRing && code - MISSED !in missed.map { it.code } }.map { (code, v) -> Due(code, millis(v.at), v.kind, v.extras) }
+        prefs.edit().putStringSet(KEY_CODES, want.keys.map { it.toString() }.toSet()).putString(KEY_DUE, DueList.encode(due + missed)).apply()
+        com.virtus.remens.prayer.LockedAlarm.cancel(ctx)
+        mirrorForLockedBoot(ctx, due)
     }
 
-    private fun collect(ctx: Context, pid: String, want: LinkedHashMap<Int, Pair<LocalDateTime, Intent>>) {
+    /** Ekran kilidi açılmadan da çalabilsin diye yaklaşan namaz alarmlarının kopyası (yalnız saat ve başlık). */
+    private fun mirrorForLockedBoot(ctx: Context, due: List<Due>) {
+        runCatching {
+            val items = due.filter { it.kind == K_PRAYER }.sortedBy { it.at }.mapNotNull { x ->
+                val d = Repo.dataOf(x.extras["pid"] ?: Repo.activeId); val s = d.settings
+                val key = x.extras["pkey"] ?: ""; val type = x.extras["ptype"] ?: "on"
+                if (!com.virtus.remens.prayer.PrayerNotify.rings(s, key, type)) return@mapNotNull null
+                if (s.gender != "male" && s.prayerSkipPeriod && s.cycleOn && CycleEngine.analyze(d).inPeriod) return@mapNotNull null
+                val day = java.time.Instant.ofEpochMilli(x.at).atZone(ZoneId.systemDefault()).toLocalDate()
+                val (title, text) = com.virtus.remens.prayer.PrayerNotify.texts(ctx, s, key, type, x.extras["ptime"] ?: "", day)
+                com.virtus.remens.prayer.LockedAlarm.Item(x.at, x.key, title, text)
+            }
+            val s = Repo.data.value.settings
+            com.virtus.remens.prayer.LockedAlarm.save(ctx, com.virtus.remens.prayer.LockedAlarm.Plan(s.prayerAlarmMin, s.prayerForceVol, t("Sustur"), t("Namaz vakti alarmı"), items))
+        }
+    }
+
+    private fun collect(ctx: Context, pid: String, want: LinkedHashMap<Int, Plan>) {
         val d = Repo.dataOf(pid)
         val s = d.settings
         if (!s.onboarded) return
         val off = offset(pid)
         val now = LocalDateTime.now().plusSeconds(30)
+        // Namaz ve ilaç: vakte saniyeler kala yeniden kurulsa da bugünkü alarm düşmesin
+        val exact = LocalDateTime.now()
         val wake = MedEngine.t(s.wake)
         val sleep = MedEngine.t(s.sleep)
         val info = CycleEngine.analyze(d)
         fun add(code: Int, at: LocalDateTime, kind: String, extras: Map<String, String> = emptyMap()) {
-            want[off + code] = at to intent(ctx, off + code, kind, extras + ("pid" to pid))
+            val due = if (kind in mustRing) mapOf("due" to "${off + code}@${millis(at)}") else emptyMap()
+            want[off + code] = Plan(at, kind, extras + ("pid" to pid) + due)
         }
         add(1, nextAt(now, wake.plusHours(1)), K_DAILY_CHECK)
         if (s.on(RType.DAILY_LOG)) add(2, nextAt(now, MedEngine.t(s.dailyLogTime)), K_DAILY_LOG)
@@ -167,7 +216,7 @@ object Scheduler {
             add(8, sun, K_SUMMARY)
         }
         if (s.on(RType.MEDS)) d.meds.forEach { m ->
-            MedEngine.next(m, now, info, d)?.let { (at, slot) -> add(medCode(m.id), at, K_MED, mapOf("medId" to m.id, "slot" to slot)) }
+            MedEngine.next(m, exact, info, d)?.let { (at, slot) -> add(medCode(m.id), at, K_MED, mapOf("medId" to m.id, "slot" to slot)) }
         }
         val ringBefore = s.doseBefore && s.on(RType.MEDS)
         if (s.doseCard || ringBefore) d.meds.forEach { m ->
@@ -177,7 +226,7 @@ object Scheduler {
         }
         if (s.prayerOn) {
             val days = (0..1L).mapNotNull { com.virtus.remens.prayer.PrayerRepo.day(ctx, LocalDate.now().plusDays(it), s.hijriAdj) }
-            com.virtus.remens.prayer.PrayerPlan.events(s, days, now).forEach { e ->
+            com.virtus.remens.prayer.PrayerPlan.events(s, days, exact).forEach { e ->
                 add(e.code, e.at, K_PRAYER, mapOf("pkey" to e.key, "ptype" to e.type, "ptime" to e.time, "pat" to e.at.toString()))
             }
             // Konum ve Diyanet tablosu 6 saatte bir yenilenir
@@ -201,5 +250,6 @@ object Scheduler {
             am.cancel(pi(ctx, code, Intent(ctx, AlarmReceiver::class.java).apply { action = "com.virtus.remens.ALARM.$code" }))
         }
         prefs.edit().clear().apply()
+        com.virtus.remens.prayer.LockedAlarm.clear(ctx)
     }
 }

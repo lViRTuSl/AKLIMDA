@@ -1,6 +1,9 @@
 package com.virtus.remens
 
 import com.virtus.remens.data.Settings
+import com.virtus.remens.notify.Due
+import com.virtus.remens.notify.DueList
+import com.virtus.remens.prayer.LockedAlarm
 import com.virtus.remens.prayer.PrayerCalc
 import com.virtus.remens.prayer.PrayerDay
 import com.virtus.remens.prayer.PrayerPlan
@@ -89,5 +92,33 @@ class PrayerTest {
         val s = json.decodeFromString(Settings.serializer(), """{"prayerOn":true,"prayerBefore":30,"prayerKeys":["imsak","aksam"],"sahurLead":60,"cycleOn":false,"gender":"male"}""")
         assertEquals("ezan", s.fajrMode); assertEquals(60, s.fajrLead)
         assertEquals(30, s.prayerBefore); assertEquals(setOf("imsak", "aksam"), s.prayerKeys); assertEquals(60, s.sahurLead)
+    }
+
+    @Test fun alarmSecondsAwayIsStillPlanned() {
+        val now = trabzon.date.atTime(6, 38, 50)
+        assertEquals("ezan", PrayerPlan.events(Settings(prayerOn = true), listOf(trabzon), now).first().type)
+    }
+
+    @Test fun missedAlarmIsFoundOnce() {
+        val zone = ZoneId.of("Europe/Istanbul")
+        fun ms(h: Int, m: Int) = trabzon.date.atTime(h, m).atZone(zone).toInstant().toEpochMilli()
+        val a = Due(300006, ms(6, 39), "PRAYER", mapOf("pkey" to "imsak", "ptype" to "ezan", "due" to "x"))
+        val b = Due(10001, ms(12, 0), "MED", mapOf("medId" to "m1", "slot" to "12:00"))
+        val list = DueList.decode(DueList.encode(listOf(a, b)))
+        assertEquals(listOf(a, b), list)
+        assertEquals(listOf(a), DueList.missed(list, emptySet(), ms(6, 50), zone))
+        assertTrue(DueList.missed(list, setOf(a.key), ms(6, 50), zone).isEmpty())
+        assertTrue(DueList.missed(list, emptySet(), ms(6, 38), zone).isEmpty())
+        assertTrue(DueList.missed(list, emptySet(), ms(7, 10), zone).isEmpty())
+        // Gece yarısını geçen ilaç dozu ertesi güne yazılmasın diye telafi edilmez
+        val late = b.copy(at = ms(23, 50))
+        assertTrue(DueList.missed(listOf(late), emptySet(), late.at + 15 * 60_000, zone).isEmpty())
+    }
+
+    @Test fun lockedBootPlanRoundTrip() {
+        val p = LockedAlarm.Plan(3, true, "Sustur", "Namaz", listOf(LockedAlarm.Item(5L, "300006@5", "🕌 Sabah ezanı vakti", "Ezan 06:39\t· İmsak")))
+        val r = LockedAlarm.decode(LockedAlarm.encode(p))!!
+        assertEquals("Ezan 06:39 · İmsak", r.items.single().text); assertEquals(p.items.single().key, r.items.single().key); assertEquals(3, r.minutes)
+        assertNull(LockedAlarm.decode(""))
     }
 }
