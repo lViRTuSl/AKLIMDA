@@ -24,7 +24,7 @@ import androidx.compose.material.icons.filled.Mosque
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Medication
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
@@ -62,7 +62,8 @@ sealed interface Route {
     data class Sub(val name: String) : Route
 }
 
-class Nav(val push: (Route) -> Unit, val pop: () -> Unit)
+/** settings: Ayarlar sayfasını istenen sekmede açar (ilac, namaz, saglik, dongu, bildirim, kisisel, guvenlik, yardim). */
+class Nav(val push: (Route) -> Unit, val pop: () -> Unit, val settings: (String) -> Unit = {})
 
 class MainActivity : FragmentActivity() {
     private val locked = mutableStateOf(false)
@@ -197,8 +198,10 @@ fun LockScreen(data: AppData, onUnlock: () -> Unit) {
 @Composable
 fun AppRoot(data: AppData, initialTab: Int) {
     var tab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 5)) }
+    var setTab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("ilac") }
     val stack = remember { mutableStateListOf<Route>() }
-    val nav = remember { Nav(push = { stack.add(it) }, pop = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }) }
+    val nav = remember { Nav(push = { stack.add(it) }, pop = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) },
+        settings = { id -> setTab = id; stack.clear(); tab = 4 }) }
     BackHandler(enabled = stack.isNotEmpty()) { nav.pop() }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var updateInfo by remember { mutableStateOf<com.virtus.remens.data.Updater.Info?>(null) }
@@ -240,7 +243,7 @@ fun AppRoot(data: AppData, initialTab: Int) {
                     val items = listOf(
                         Triple(0, t("Bugün"), Icons.Default.WaterDrop), Triple(1, t("Takvim"), Icons.Default.CalendarMonth),
                         Triple(2, t("İlaçlar"), Icons.Default.Medication), Triple(5, t("Namaz"), Icons.Default.Mosque),
-                        Triple(3, t("Analiz"), Icons.Default.BarChart), Triple(4, t("Ben"), Icons.Default.Person)
+                        Triple(3, t("Analiz"), Icons.Default.BarChart), Triple(4, t("Ayarlar"), Icons.Default.Settings)
                     )
                     items.forEach { (i, label, icon) ->
                         // Döngü takibi kapalıyken Takvim sekmesi gizlenir
@@ -264,8 +267,8 @@ fun AppRoot(data: AppData, initialTab: Int) {
                 1 -> CalendarScreen(data, nav, m)
                 2 -> MedsScreen(data, nav, m)
                 3 -> AnalysisScreen(data, m)
-                5 -> PrayerScreen(data, m)
-                else -> SettingsScreen(data, nav, m)
+                5 -> PrayerScreen(data, nav, m)
+                else -> SettingsScreen(data, nav, m, setTab) { setTab = it }
             }
         }
     }

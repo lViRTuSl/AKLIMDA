@@ -32,6 +32,7 @@ import com.virtus.remens.notify.Scheduler
 import com.virtus.remens.prayer.PrayerCalc
 import com.virtus.remens.prayer.PrayerDay
 import com.virtus.remens.prayer.PrayerNotify
+import com.virtus.remens.prayer.PrayerPlan
 import com.virtus.remens.prayer.PrayerRepo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -49,9 +50,9 @@ fun hijriText(d: PrayerDay) = if (d.hijriMonth in 1..12) "${d.hijriDay} ${t(hijr
 @Composable
 fun ExpandSection(title: String, open0: Boolean = false, trailing: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     var open by rememberSaveable(title) { mutableStateOf(open0) }
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+    Card(Modifier.fillMaxWidth().padding(horizontal = if (LocalBig.current) 12.dp else 16.dp, vertical = 6.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().clickable { open = !open }.heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             trailing()
             Text(if (open) "▴" else "▾", Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium)
@@ -64,21 +65,9 @@ fun ExpandSection(title: String, open0: Boolean = false, trailing: @Composable (
     }
 }
 
+/** Ayarlar > Namaz sekmesi. basic: yalnız ana anahtar ve gerekiyorsa konum (Namaz ekranında, kapalıyken). */
 @Composable
-private fun SubExpand(title: String, content: @Composable ColumnScope.() -> Unit) {
-    var open by rememberSaveable(title) { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-            Text(if (open) "▴" else "▾")
-        }
-        AnimatedVisibility(open) { Column(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp), content = content) }
-    }
-}
-
-/** Ayarlar > Namaz vakitleri (tamamı açılır/kapanır). */
-@Composable
-fun PrayerSettings(data: AppData, open0: Boolean = false) {
+fun PrayerSettings(data: AppData, basic: Boolean = false) {
     val s = data.settings
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -113,8 +102,9 @@ fun PrayerSettings(data: AppData, open0: Boolean = false) {
         if (r.values.any { it }) refresh(true) else msg = t("Konum izni verilmedi; şehri elle girebilirsin.")
     }
 
-    ExpandSection("⚙️ " + t("Namaz ayarları"), open0 = open0, trailing = {
-        Switch(checked = s.prayerOn, onCheckedChange = { on ->
+    // 1. Ana anahtar ve bugünün vakitleri
+    Section("") {
+        BigSwitch("🕌 " + t("Namaz vakitlerini hatırlat"), s.prayerOn, if (s.prayerOn) "" else t("Açınca konumuna göre Diyanet vakitleriyle namaz hatırlatması ve alarm kurulur.")) { on ->
             Actions.settings { it.copy(prayerOn = on) }
             if (on) {
                 val req = mutableListOf<String>()
@@ -122,105 +112,136 @@ fun PrayerSettings(data: AppData, open0: Boolean = false) {
                 if (Build.VERSION.SDK_INT >= 33 && !Reliability.notifPerm(ctx)) req += Manifest.permission.POST_NOTIFICATIONS
                 if (req.isEmpty()) refresh(false) else perm.launch(req.toTypedArray())
             }
-        })
-    }) {
-        if (!s.prayerOn) { Text(t("Açınca konumuna göre Diyanet vakitleriyle namaz hatırlatması ve alarm kurulur."), style = MaterialTheme.typography.bodySmall); return@ExpandSection }
-
-        // Bugünün vakitleri
-        today?.let { d ->
-            Text(listOfNotNull(loc?.place?.takeIf { it.isNotBlank() }, hijriText(d)).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
-            TimesRow(d)
-            Text(tf("Kaynak: {0}", if (d.source == "Diyanet") t("Diyanet İşleri vakit tablosu") else t("Diyanet yöntemiyle cihazda hesap")), style = MaterialTheme.typography.labelSmall)
-        } ?: Text(t("Vakitler için konum gerekli."))
-
-        SubExpand("📍 " + t("Konum")) {
-            Text(loc?.let { tf("{0} · güncelleme: {1}", it.place.ifBlank { "—" }, if (it.at > 0) java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(it.at)) else "—") } ?: t("Konum yok"))
-            Text(if (loc?.manual == true) t("Elle girilen şehir kullanılıyor.") else t("Konum 6 saatte bir otomatik güncellenir."), style = MaterialTheme.typography.bodySmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(enabled = !busy, onClick = {
-                    PrayerRepo.useGps(ctx)
-                    if (PrayerRepo.hasPermission(ctx)) refresh(true) else perm.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
-                }) { Text(if (busy) t("Güncelleniyor…") else t("Konumu şimdi güncelle")) }
-                if (Build.VERSION.SDK_INT >= 29 && PrayerRepo.hasPermission(ctx) && !PrayerRepo.hasBackground(ctx))
-                    OutlinedButton(onClick = { bgPerm.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) }) { Text(t("Arka planda da güncelle")) }
-            }
-            if (Build.VERSION.SDK_INT >= 29 && !PrayerRepo.hasBackground(ctx))
-                Text(t("Arka plan izni yoksa konum, uygulamayı açtığında güncellenir (\"Her zaman izin ver\" seçeneği)."), style = MaterialTheme.typography.labelSmall)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(city, { city = it }, Modifier.weight(1f), label = { Text(t("veya şehir / ilçe")) }, singleLine = true)
-                TextButton(enabled = city.length >= 3 && !busy, onClick = {
-                    busy = true
-                    scope.launch {
-                        val ok = withContext(Dispatchers.IO) { PrayerRepo.setManual(ctx, city) }
-                        withContext(Dispatchers.IO) { Scheduler.rescheduleAll(ctx) }
-                        busy = false; tick++; msg = if (ok) "" else t("Şehir bulunamadı.")
-                    }
-                }) { Text(t("Ayarla")) }
-            }
-            if (msg.isNotEmpty()) Text(msg, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
+        if (s.prayerOn) today?.let { d ->
+            Hint(listOfNotNull(loc?.place?.takeIf { it.isNotBlank() }, hijriText(d)).joinToString(" · "))
+            TimesRow(d, s)
+            Hint(tf("Kaynak: {0}", if (d.source == "Diyanet") t("Diyanet İşleri vakit tablosu") else t("Diyanet yöntemiyle cihazda hesap")))
+        } ?: Text(t("Vakitler için konum gerekli."), style = MaterialTheme.typography.titleMedium)
+    }
+    if (!s.prayerOn) return
 
-        SubExpand("🔔 " + t("Hatırlatmalar")) {
-            Text(t("Hangi vakitler?"))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                PrayerCalc.keys.forEach { k ->
-                    FilterChip(selected = k in s.prayerKeys, onClick = {
-                        Actions.settings { it.copy(prayerKeys = if (k in it.prayerKeys) it.prayerKeys - k else it.prayerKeys + k) }
-                    }, label = { Text(PrayerNotify.name(k)) })
+    val location = @Composable {
+        Section("📍 " + t("Konum")) {
+            Text(loc?.let { tf("{0} · güncelleme: {1}", it.place.ifBlank { "—" }, if (it.at > 0) java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(it.at)) else "—") } ?: t("Konum yok"), style = MaterialTheme.typography.titleMedium)
+            Hint(if (loc?.manual == true) t("Elle girilen şehir kullanılıyor.") else t("Konum 6 saatte bir otomatik güncellenir."))
+            BigBtn("📍 " + if (busy) t("Güncelleniyor…") else t("Konumu şimdi güncelle"), enabled = !busy) {
+                PrayerRepo.useGps(ctx)
+                if (PrayerRepo.hasPermission(ctx)) refresh(true) else perm.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+            }
+            TextF(t("veya şehir / ilçe"), city) { city = it }
+            if (city.length >= 3) BigBtn(t("Bu şehri kullan"), Btn.MAIN, enabled = !busy) {
+                busy = true
+                scope.launch {
+                    val ok = withContext(Dispatchers.IO) { PrayerRepo.setManual(ctx, city) }
+                    withContext(Dispatchers.IO) { Scheduler.rescheduleAll(ctx) }
+                    busy = false; tick++; msg = if (ok) "" else t("Şehir bulunamadı.")
                 }
             }
-            SwitchRow(t("Vaktinde hatırlat"), s.prayerOnTime) { v -> Actions.settings { it.copy(prayerOnTime = v) } }
-            Text(t("Vakitten önce"))
-            SingleChips(listOf(0 to t("Kapalı"), 15 to t("15 dk"), 30 to t("30 dk")), s.prayerBefore) { v -> Actions.settings { it.copy(prayerBefore = v) } }
-            SwitchRow(t("Alarm sesiyle çal"), s.prayerAlarm, t("Vakit girince alarm sesi çalar (Sustur ile durur)")) { v -> Actions.settings { it.copy(prayerAlarm = v) } }
-            if (s.prayerAlarm) {
-                Text(t("Alarm sesi"))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(soundName(ctx, s.prayerSound), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                    TextButton(onClick = {
-                        picker.launch(Intent(android.media.RingtoneManager.ACTION_RINGTONE_PICKER)
-                            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TYPE, android.media.RingtoneManager.TYPE_ALARM or android.media.RingtoneManager.TYPE_RINGTONE)
-                            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
-                            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
-                            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, s.prayerSound.takeIf { it.isNotBlank() }?.let { android.net.Uri.parse(it) }))
-                    }) { Text("🎵 " + t("Seç")) }
-                    TextButton(onClick = { fileSound.launch(arrayOf("audio/*")) }) { Text("📁 " + t("Dosya")) }
-                }
-                Text(t("Alarm süresi"))
-                SingleChips(listOf(1 to t("1 dk"), 3 to t("3 dk"), 5 to t("5 dk"), 10 to t("10 dk")), s.prayerAlarmMin) { v -> Actions.settings { it.copy(prayerAlarmMin = v) } }
-                SwitchRow(t("Ses kısıksa yükselt"), s.prayerForceVol, t("Alarm sesi %70'in altındaysa çalarken yükseltilir, sonra eski haline döner")) { v -> Actions.settings { it.copy(prayerForceVol = v) } }
+            if (msg.isNotEmpty()) Text(msg, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
+            if (Build.VERSION.SDK_INT >= 29 && !PrayerRepo.hasBackground(ctx)) {
+                if (PrayerRepo.hasPermission(ctx)) BigBtn(t("Arka planda da güncelle")) { bgPerm.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) }
+                Hint(t("Arka plan izni yoksa konum, uygulamayı açtığında güncellenir (\"Her zaman izin ver\" seçeneği)."))
             }
-            if (s.gender != "male" && s.cycleOn)
-                SwitchRow(t("Regl günlerinde hatırlatma"), !s.prayerSkipPeriod) { v -> Actions.settings { it.copy(prayerSkipPeriod = !v) } }
         }
+    }
+    if (today == null) location()
+    if (basic) return
 
-        ReliabilityBox(tick) { tick++ }
-        SubExpand("🌙 " + t("Ramazan")) {
-            SwitchRow(t("Ramazan hatırlatmaları"), s.ramadanOn, t("Yalnızca Ramazan ayında çalışır")) { v -> Actions.settings { it.copy(ramadanOn = v) } }
-            if (s.ramadanOn) {
-                SwitchRow(t("Sahur"), s.sahurOn) { v -> Actions.settings { it.copy(sahurOn = v) } }
-                if (s.sahurOn) SingleChips(listOf(30 to t("30 dk"), 45 to t("45 dk"), 60 to t("1 sa"), 90 to t("1,5 sa")), s.sahurLead) { v -> Actions.settings { it.copy(sahurLead = v) } }
-                SwitchRow(t("İmsak (oruç başlangıcı)"), s.imsakOn) { v -> Actions.settings { it.copy(imsakOn = v) } }
-                SwitchRow(t("İftar"), s.iftarOn) { v -> Actions.settings { it.copy(iftarOn = v) } }
-                Text(t("Hicri takvim düzeltmesi (yalnızca Diyanet tablosu yokken)"), style = MaterialTheme.typography.bodySmall)
-                SingleChips(listOf(-1 to "−1", 0 to "0", 1 to "+1"), s.hijriAdj) { v -> Actions.settings { it.copy(hijriAdj = v) } }
+    // 2. Sabah alarmının saati
+    Section("🌅 " + t("Sabah alarmı ne zaman çalsın?")) {
+        val ref = today?.copy(hijriMonth = 1) // Ramazan'da da iki seçeneğin normal günlerdeki saati görünsün
+        fun at(mode: String) = ref?.let { " " + tf("Bugün {0}.", PrayerPlan.fajrAt(s.copy(fajrMode = mode), it)) } ?: ""
+        BigChoices(listOf(
+            Triple("ezan", t("Ezan saatinde"), tf("Hanefi mezhebine göre: güneş doğmadan {0} dakika önce.", s.fajrLead) + at("ezan")),
+            Triple("imsak", t("İmsakta"), t("Sabah namazının vakti girer girmez.") + at("imsak"))
+        ), if (s.fajrMode == "ezan") "ezan" else "imsak") { v -> Actions.settings { it.copy(fajrMode = v) } }
+        if (s.fajrMode == "ezan") {
+            Stepper(t("Güneş doğmadan kaç dakika önce?"), s.fajrLead, PrayerPlan.LEAD_MIN..PrayerPlan.LEAD_MAX, step = 5, suffix = t(" dk")) { v -> Actions.settings { it.copy(fajrLead = v) } }
+            Hint(t("Ezan saati ile göre değişebilir; camindeki ezana göre ayarla. Ramazan'da alarm kendiliğinden imsakta çalar."))
+        }
+    }
+
+    // 3. Hangi vakitler
+    Section("🔔 " + t("Hangi vakitlerde hatırlatayım?")) {
+        val split = today?.let { PrayerPlan.fajrSplit(s, it) } == true
+        PrayerCalc.keys.forEachIndexed { i, k ->
+            val time = today?.let { PrayerPlan.times(s, it)[i].toString() } ?: ""
+            val note = when { i == 0 && split -> t("ezan saati"); i == 0 -> t("imsak"); i == 1 -> t("sessiz bildirim"); else -> "" }
+            BigSwitch(PrayerNotify.name(k).substringBefore(" ("), k in s.prayerKeys, listOf(time, note).filter { it.isNotEmpty() }.joinToString(" · ")) { on ->
+                Actions.settings { it.copy(prayerKeys = if (on) it.prayerKeys + k else it.prayerKeys - k) }
             }
         }
+    }
+
+    // 4. Nasıl hatırlatsın
+    Section("🔊 " + t("Nasıl hatırlatayım?")) {
+        SwitchRow(t("Vaktinde hatırlat"), s.prayerOnTime) { v -> Actions.settings { it.copy(prayerOnTime = v) } }
+        SwitchRow(t("Alarm sesiyle çal"), s.prayerAlarm, t("Kapalıyken yalnız bildirim gelir")) { v -> Actions.settings { it.copy(prayerAlarm = v) } }
+        Text(t("Vakitten önce de hatırlat"), style = MaterialTheme.typography.titleMedium)
+        SingleChips(listOf(0 to t("Hayır"), 15 to t("15 dk"), 30 to t("30 dk")), s.prayerBefore) { v -> Actions.settings { it.copy(prayerBefore = v) } }
+        if (s.prayerAlarm) {
+            Text(t("Alarm süresi"), style = MaterialTheme.typography.titleMedium)
+            SingleChips(listOf(1 to t("1 dk"), 3 to t("3 dk"), 5 to t("5 dk"), 10 to t("10 dk")), s.prayerAlarmMin) { v -> Actions.settings { it.copy(prayerAlarmMin = v) } }
+            Text(t("Alarm sesi") + ": " + soundName(ctx, s.prayerSound), style = MaterialTheme.typography.titleMedium)
+            BigBtn("🎵 " + t("Ses seç")) {
+                picker.launch(Intent(android.media.RingtoneManager.ACTION_RINGTONE_PICKER)
+                    .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TYPE, android.media.RingtoneManager.TYPE_ALARM or android.media.RingtoneManager.TYPE_RINGTONE)
+                    .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                    .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                    .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, s.prayerSound.takeIf { it.isNotBlank() }?.let { android.net.Uri.parse(it) }))
+            }
+            BigBtn("📁 " + t("Telefondan ezan kaydı seç")) { fileSound.launch(arrayOf("audio/*")) }
+            SwitchRow(t("Ses kısıksa yükselt"), s.prayerForceVol, t("Alarm sesi %70'in altındaysa çalarken yükseltilir, sonra eski haline döner")) { v -> Actions.settings { it.copy(prayerForceVol = v) } }
+        }
+        if (s.gender != "male" && s.cycleOn)
+            SwitchRow(t("Regl günlerinde hatırlatma"), !s.prayerSkipPeriod) { v -> Actions.settings { it.copy(prayerSkipPeriod = !v) } }
+        TestAlarmButton()
+    }
+
+    // 5. Ramazan
+    Section("🌙 " + t("Ramazan")) {
+        SwitchRow(t("Ramazan hatırlatmaları"), s.ramadanOn, t("Yalnızca Ramazan ayında çalışır")) { v -> Actions.settings { it.copy(ramadanOn = v) } }
+        if (s.ramadanOn) {
+            SwitchRow(t("Sahur"), s.sahurOn) { v -> Actions.settings { it.copy(sahurOn = v) } }
+            if (s.sahurOn) {
+                Text(t("İmsaktan ne kadar önce?"), style = MaterialTheme.typography.titleMedium)
+                SingleChips(listOf(30 to t("30 dk"), 45 to t("45 dk"), 60 to t("1 sa"), 90 to t("1,5 sa")), s.sahurLead) { v -> Actions.settings { it.copy(sahurLead = v) } }
+            }
+            SwitchRow(t("İmsak (oruç başlangıcı)"), s.imsakOn) { v -> Actions.settings { it.copy(imsakOn = v) } }
+            SwitchRow(t("İftar"), s.iftarOn) { v -> Actions.settings { it.copy(iftarOn = v) } }
+        }
+    }
+    if (today != null) location()
+    ExpandSection("⚙️ " + t("Gelişmiş")) {
+        Text(t("Hicri takvim düzeltmesi (yalnızca Diyanet tablosu yokken)"), style = MaterialTheme.typography.titleMedium)
+        SingleChips(listOf(-1 to "−1", 0 to "0", 1 to "+1"), s.hijriAdj) { v -> Actions.settings { it.copy(hijriAdj = v) } }
     }
 }
 
 @Composable
-private fun TimesRow(d: PrayerDay, next: Int? = null, light: Boolean = false) {
+fun TestAlarmButton() {
+    val ctx = LocalContext.current
+    BigBtn("🔔 " + t("Alarmı dene (10 sn sonra çalar)")) {
+        Scheduler.testPrayer(ctx)
+        android.widget.Toast.makeText(ctx, t("10 saniye içinde test alarmı çalacak. Ekranı kilitleyip deneyebilirsin."), android.widget.Toast.LENGTH_LONG).show()
+    }
+}
+
+@Composable
+private fun TimesRow(d: PrayerDay, s: com.virtus.remens.data.Settings, next: Int? = null, light: Boolean = false) {
+    val times = PrayerPlan.times(s, d)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         PrayerCalc.keys.forEachIndexed { i, k ->
             val sel = i == next
             Column(Modifier.clip(RoundedCornerShape(12.dp)).background(if (sel) Color.White.copy(alpha = if (light) 0.28f else 0f) else Color.Transparent).padding(horizontal = 4.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(PrayerNotify.name(k).substringBefore(" ("), style = MaterialTheme.typography.labelSmall, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
-                Text(d.times[i].toString(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(times[i].toString(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             }
         }
     }
+    if (PrayerPlan.fajrSplit(s, d)) Text(tf("Sabah: ezan saati {0} · İmsak {1}", times[0], d.imsak), style = MaterialTheme.typography.bodySmall)
 }
 
 /** Bugün ekranı: sıradaki vakit ve geri sayım; Ramazan'da imsak/iftar. */
@@ -233,7 +254,7 @@ fun PrayerCard(data: AppData) {
     LaunchedEffect(Unit) { while (true) { delay(30_000); now = LocalDateTime.now() } }
     val days = remember(now.toLocalDate(), s.hijriAdj) { (0..1L).mapNotNull { PrayerRepo.day(ctx, LocalDate.now().plusDays(it), s.hijriAdj) } }
     val d = days.firstOrNull() ?: return
-    val next = com.virtus.remens.prayer.PrayerPlan.nextOf(days, now)
+    val next = PrayerPlan.nextOf(s, days, now)
     val colors = if (d.ramadan) listOf(Color(0xFF3B1F6B), Color(0xFF9C36B5)) else listOf(Color(0xFF0B7285), Color(0xFF2F9E44))
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = Color.Transparent)) {
         CompositionLocalProvider(LocalContentColor provides Color.White) {
@@ -245,16 +266,19 @@ fun PrayerCard(data: AppData) {
                 next?.let { (i, at) ->
                     val left = Duration.between(now, at)
                     val h = left.toHours(); val m = left.toMinutes() % 60
+                    val dn = days.firstOrNull { it.date == at.toLocalDate() } ?: d
+                    val split = PrayerPlan.fajrSplit(s, dn)
                     val label = when {
+                        i == 0 && split -> t("Sabah ezanına")
                         d.ramadan && i == 4 && s.iftarOn -> t("İftara")
-                        d.ramadan && i == 0 && s.imsakOn -> t("İmsaka")
+                        dn.ramadan && i == 0 && s.imsakOn -> t("İmsaka")
                         else -> tf("{0} vaktine", PrayerNotify.name(PrayerCalc.keys[i]).substringBefore(" ("))
                     }
                     Text(label, style = MaterialTheme.typography.titleMedium)
                     Text(if (h > 0) tf("{0} sa {1} dk", h, m) else tf("{0} dk", m), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                 }
-                TimesRow(d, next?.takeIf { it.second.toLocalDate() == d.date }?.first, light = true)
-                if (!Reliability.allOk(ctx)) Text("⚠️ " + t("Alarm çalmayabilir: Ben > Namaz vakitleri > Alarm güvenilirliği bölümünden düzelt."), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                TimesRow(d, s, next?.takeIf { it.second.toLocalDate() == d.date }?.first, light = true)
+                if (!Reliability.allOk(ctx)) Text("⚠️ " + t("Alarm çalmayabilir: Ayarlar > Bildirim bölümünden düzelt."), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -266,7 +290,7 @@ fun soundName(ctx: android.content.Context, uri: String): String =
         ?: runCatching { ctx.contentResolver.query(android.net.Uri.parse(uri), arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null } }.getOrNull()
         ?: t("Seçili ses")
 
-/** Alarmın kesin çalması için gereken izin/ayar kontrolleri. */
+/** Alarmın kesin çalması için gereken izin/ayar kontrolleri (Ayarlar > Bildirim). */
 object Reliability {
     fun notifPerm(ctx: android.content.Context) = Build.VERSION.SDK_INT < 33 ||
         androidx.core.content.ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -283,7 +307,7 @@ object Reliability {
 }
 
 @Composable
-fun ReliabilityBox(tick: Int, onChange: () -> Unit) {
+fun ReliabilityBox() {
     val ctx = LocalContext.current
     var r by remember { mutableIntStateOf(0) }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
@@ -291,24 +315,25 @@ fun ReliabilityBox(tick: Int, onChange: () -> Unit) {
         val o = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) r++ }
         lifecycle.lifecycle.addObserver(o); onDispose { lifecycle.lifecycle.removeObserver(o) }
     }
-    val notifReq = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { r++; onChange() }
+    val notifReq = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { r++ }
     fun open(i: Intent) { runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure {
         runCatching { ctx.startActivity(Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } }
     val pkg = android.net.Uri.parse("package:" + ctx.packageName)
-    key(r, tick) {
+    key(r) {
         val ok = Reliability.allOk(ctx)
-        SubExpand((if (ok) "✅ " else "⚠️ ") + t("Alarm güvenilirliği")) {
+        Section((if (ok) "✅ " else "⚠️ ") + t("Alarm ve bildirim izinleri")) {
+            Text(if (ok) t("Hatırlatmalar sorunsuz çalışacak") else t("Hatırlatmaların çalması için ❌ olanlarda \"Düzelt\"e dokun."), style = MaterialTheme.typography.titleMedium)
             @Composable fun row(good: Boolean, label: String, fix: () -> Unit) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (good) "✅" else "❌", Modifier.width(30.dp))
-                    Text(label, Modifier.weight(1f))
-                    if (!good) TextButton(onClick = fix) { Text(t("Düzelt")) }
+                Row(Modifier.heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (good) "✅" else "❌", Modifier.width(36.dp), style = MaterialTheme.typography.titleMedium)
+                    Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    if (!good) Button(onClick = fix, Modifier.heightIn(min = 52.dp).padding(start = 8.dp), shape = RoundedCornerShape(16.dp)) { Text(t("Düzelt"), style = MaterialTheme.typography.titleMedium) }
                 }
             }
             row(Reliability.notifPerm(ctx), t("Bildirim izni")) {
                 if (Build.VERSION.SDK_INT >= 33) notifReq.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
-            row(Reliability.notifOn(ctx), t("Namaz bildirim kanalları açık")) {
+            row(Reliability.notifOn(ctx), t("Bildirimler açık")) {
                 open(Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(AndroidSettings.EXTRA_APP_PACKAGE, ctx.packageName))
             }
             row(Reliability.exact(ctx), t("Tam zamanında alarm izni")) {
@@ -325,45 +350,29 @@ fun ReliabilityBox(tick: Int, onChange: () -> Unit) {
                 ctx.getSystemService(android.media.AudioManager::class.java)?.adjustStreamVolume(android.media.AudioManager.STREAM_ALARM, android.media.AudioManager.ADJUST_RAISE, android.media.AudioManager.FLAG_SHOW_UI); r++
             }
             val keep = com.virtus.remens.data.Repo.data.value.settings.keepAlive
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (keep) "✅" else "❌", Modifier.width(30.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(t("Bildirim alanında sürekli kal"))
-                    Text(t("Uygulamanın arka planda kapatılmasını önler"), style = MaterialTheme.typography.labelSmall)
-                }
-                Switch(checked = keep, onCheckedChange = { on ->
-                    Actions.settings { it.copy(keepAlive = on) }
-                    if (on) com.virtus.remens.notify.StatusService.ensure(ctx) else com.virtus.remens.notify.StatusService.stop(ctx)
-                    r++
-                })
+            SwitchRow(t("Bildirim alanında sürekli kal"), keep, t("Uygulamanın arka planda kapatılmasını önler")) { on ->
+                Actions.settings { it.copy(keepAlive = on) }
+                if (on) com.virtus.remens.notify.StatusService.ensure(ctx) else com.virtus.remens.notify.StatusService.stop(ctx)
+                r++
             }
             OemAutostart.intent(ctx)?.let { i ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("⚙️", Modifier.width(30.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(tf("{0}: Otomatik başlatma", OemAutostart.brand()))
-                        Text(t("Açılan ekranda AKLIMDA'yı aç; pil ayarında \"Kısıtlama yok\" seç."), style = MaterialTheme.typography.labelSmall)
-                    }
-                    TextButton(onClick = { open(i) }) { Text(t("Aç")) }
-                }
+                BigBtn("⚙️ " + tf("{0}: Otomatik başlatma", OemAutostart.brand())) { open(i) }
+                Hint(t("Açılan ekranda AKLIMDA'yı aç; pil ayarında \"Kısıtlama yok\" seç."))
             }
-            Text(t("Son uygulamalar ekranında AKLIMDA'yı aşağı çekip kilitlemen (🔒) de kapanmasını önler."), style = MaterialTheme.typography.labelSmall)
-            Button(onClick = {
-                com.virtus.remens.notify.Scheduler.testPrayer(ctx)
-                android.widget.Toast.makeText(ctx, t("10 saniye içinde test alarmı çalacak. Ekranı kilitleyip deneyebilirsin."), android.widget.Toast.LENGTH_LONG).show()
-            }) { Text("🔔 " + t("Test alarmı (10 sn)")) }
+            TestAlarmButton()
+            Hint(t("Son uygulamalar ekranında AKLIMDA'yı aşağı çekip kilitlemen (🔒) de kapanmasını önler."))
         }
     }
 }
 
 /** Ana ekrandaki "Namaz" sayfası: büyük, okunaklı, yaşlılar için sade. */
 @Composable
-fun PrayerScreen(data: AppData, modifier: Modifier = Modifier) {
+fun PrayerScreen(data: AppData, nav: Nav, modifier: Modifier = Modifier) {
     val s = data.settings
     val ctx = LocalContext.current
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     LaunchedEffect(Unit) { while (true) { delay(20_000); now = LocalDateTime.now() } }
-    val days = remember(now.toLocalDate(), s.hijriAdj, s.prayerOn, data.settings) { (0..1L).mapNotNull { PrayerRepo.day(ctx, LocalDate.now().plusDays(it), s.hijriAdj) } }
+    val days = remember(now.toLocalDate(), s.hijriAdj, s.prayerOn, data.settings, PrayerRepo.loc(ctx)?.at) { (0..1L).mapNotNull { PrayerRepo.day(ctx, LocalDate.now().plusDays(it), s.hijriAdj) } }
     androidx.compose.foundation.lazy.LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             Text("🕌 " + t("Namaz vakitleri"), Modifier.padding(start = 20.dp, top = 20.dp, bottom = 8.dp), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -373,16 +382,18 @@ fun PrayerScreen(data: AppData, modifier: Modifier = Modifier) {
                 Card(Modifier.fillMaxWidth().padding(16.dp), shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
                     Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(if (!s.prayerOn) t("Namaz vakitleri kapalı") else t("Konum bekleniyor"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        Text(if (!s.prayerOn) t("Aşağıdaki \"Namaz ayarları\" anahtarını aç. Konumuna göre Diyanet vakitleri gelir, vakit girince alarm çalar.")
+                        Text(if (!s.prayerOn) t("Aşağıdaki anahtarı aç. Konumuna göre Diyanet vakitleri gelir, vakit girince alarm çalar.")
                             else t("Konum izni ver ya da aşağıda şehrini yaz."), style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
-            item { PrayerSettings(data, open0 = true) }
+            item { CompositionLocalProvider(LocalBig provides true) { Column { PrayerSettings(data, basic = true) } } }
             return@LazyColumn
         }
         val d = days.first()
-        val next = com.virtus.remens.prayer.PrayerPlan.nextOf(days, now)
+        val next = PrayerPlan.nextOf(s, days, now)
+        val split = PrayerPlan.fajrSplit(s, d)
+        val times = PrayerPlan.times(s, d)
         val nextIdx = next?.takeIf { it.second.toLocalDate() == d.date }?.first
         // Büyük sayaç
         item {
@@ -395,10 +406,11 @@ fun PrayerScreen(data: AppData, modifier: Modifier = Modifier) {
                         next?.let { (i, at) ->
                             val left = Duration.between(now, at)
                             val h = left.toHours(); val m = left.toMinutes() % 60
+                            val dn = days.firstOrNull { it.date == at.toLocalDate() } ?: d
                             val name = when {
                                 d.ramadan && i == 4 && s.iftarOn -> t("İftar")
-                                d.ramadan && i == 0 && s.imsakOn -> t("İmsak")
-                                else -> PrayerNotify.name(PrayerCalc.keys[i]).substringBefore(" (")
+                                dn.ramadan && i == 0 && s.imsakOn -> t("İmsak")
+                                else -> PrayerNotify.label(i, PrayerPlan.fajrSplit(s, dn))
                             }
                             Spacer(Modifier.height(8.dp))
                             Text(tf("Sıradaki: {0} · {1}", name, at.toLocalTime().toString()), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
@@ -409,10 +421,7 @@ fun PrayerScreen(data: AppData, modifier: Modifier = Modifier) {
             }
         }
         if (!Reliability.allOk(ctx)) item {
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                Text("⚠️ " + t("Alarm çalmayabilir. Aşağıda \"Alarm güvenilirliği\" bölümünü aç ve ❌ olanlarda \"Düzelt\"e dokun."),
-                    Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
-            }
+            ReliabilityWarning(nav)
         }
         // Büyük vakit satırları; zil simgesiyle o vaktin hatırlatması açılıp kapanır
         item {
@@ -421,20 +430,21 @@ fun PrayerScreen(data: AppData, modifier: Modifier = Modifier) {
         }
         PrayerCalc.keys.forEachIndexed { i, k ->
             item(key = k) {
-                val passed = now.toLocalTime() >= d.times[i] && i != nextIdx
+                val passed = now.toLocalTime() >= times[i] && i != nextIdx
                 val isNext = i == nextIdx
                 val on = k in s.prayerKeys
                 Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), shape = MaterialTheme.shapes.large,
                     color = if (isNext) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                     border = if (isNext) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null) {
-                    Row(Modifier.height(76.dp).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.heightIn(min = 76.dp).padding(horizontal = 18.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(PrayerNotify.name(k).substringBefore(" ("), style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = if (isNext) FontWeight.Bold else FontWeight.SemiBold,
                                 color = if (passed) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurface)
+                            if (i == 0 && split) Text(tf("Ezan saati · İmsak {0}", d.imsak), style = MaterialTheme.typography.bodyMedium)
                             if (isNext) Text(t("Sıradaki vakit"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         }
-                        Text(d.times[i].toString(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
+                        Text(times[i].toString(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
                             color = if (passed) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurface)
                         Spacer(Modifier.width(10.dp))
                         Surface(onClick = { Actions.settings { it.copy(prayerKeys = if (on) it.prayerKeys - k else it.prayerKeys + k) } },
@@ -461,38 +471,23 @@ fun PrayerScreen(data: AppData, modifier: Modifier = Modifier) {
                 }
             }
         }
-        // En çok kullanılan iki ayar, büyük düğmelerle
         item {
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(t("Vakitten önce de hatırlat"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0 to t("Hayır"), 15 to t("15 dk"), 30 to t("30 dk")).forEach { (v, l) ->
-                        val sel = s.prayerBefore == v
-                        Surface(onClick = { Actions.settings { it.copy(prayerBefore = v) } }, Modifier.weight(1f).height(56.dp), shape = MaterialTheme.shapes.large,
-                            color = if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(l, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
-                                    color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
-                            }
-                        }
-                    }
+            CompositionLocalProvider(LocalBig provides true) {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BigBtn("⚙️ " + t("Namaz ayarları"), Btn.MAIN) { nav.settings("namaz") }
+                    TestAlarmButton()
                 }
-                Surface(onClick = { Actions.settings { it.copy(prayerAlarm = !it.prayerAlarm) } }, Modifier.fillMaxWidth().height(64.dp), shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                    Row(Modifier.padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (s.prayerAlarm) "🔊" else "🔈", style = MaterialTheme.typography.headlineSmall)
-                        Spacer(Modifier.width(12.dp))
-                        Text(if (s.prayerAlarm) t("Vakit girince alarm çalar") else t("Sadece bildirim gelir (alarm yok)"), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                        Switch(checked = s.prayerAlarm, onCheckedChange = null)
-                    }
-                }
-                OutlinedButton(onClick = {
-                    com.virtus.remens.notify.Scheduler.testPrayer(ctx)
-                    android.widget.Toast.makeText(ctx, t("10 saniye içinde test alarmı çalacak. Ekranı kilitleyip deneyebilirsin."), android.widget.Toast.LENGTH_LONG).show()
-                }, Modifier.fillMaxWidth().height(56.dp)) { Text("🔔 " + t("Alarmı dene (10 sn sonra çalar)"), style = MaterialTheme.typography.titleMedium) }
             }
         }
-        item { PrayerSettings(data) }
+    }
+}
+
+/** İzin eksikse: dokununca Ayarlar > Bildirim açılır. */
+@Composable
+fun ReliabilityWarning(nav: Nav) {
+    Card(onClick = { nav.settings("bildirim") }, Modifier.fillMaxWidth().padding(horizontal = if (LocalBig.current) 12.dp else 16.dp, vertical = 6.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer)) {
+        Text("⚠️ " + t("Hatırlatmalar çalmayabilir. Düzeltmek için buraya dokun."), Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
     }
 }
 

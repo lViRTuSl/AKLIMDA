@@ -200,7 +200,7 @@ object Checks {
         }
         if (s.on(RType.SCREENING) && s.gender == "male" && today.dayOfMonth == 1) {
             val due = com.virtus.remens.domain.Screenings.status(s, today).filter { it.due }
-            if (due.isNotEmpty()) n(Notifier.CH_CYCLE, t("Sağlık taraması zamanı"), due.joinToString { it.s.title } + ". " + t("Ben > Sağlık taramaları bölümünden işaretleyebilirsin."), 4)
+            if (due.isNotEmpty()) n(Notifier.CH_CYCLE, t("Sağlık taraması zamanı"), due.joinToString { it.s.title } + ". " + t("Ayarlar > Sağlık > Sağlık taramaları bölümünden işaretleyebilirsin."), 4)
         }
         if (s.on(RType.STOCK)) d.meds.filter { it.active }.forEach { m ->
             val left = MedEngine.stockDaysLeft(m, info)
@@ -233,7 +233,7 @@ object Checks {
             n(Notifier.CH_MEDS, tf("Dün {0} doz işaretlenmedi", missed.size), missed.joinToString { "${it.med.name} ${it.slot}" }.take(200), 2)
         // Haftalık otomatik yedek
         if (s.on(RType.AUTO_BACKUP) && s.autoBackupUri.isNotBlank() && System.currentTimeMillis() - s.lastAutoBackup > 7L * 86_400_000) {
-            if (!Repo.autoBackup(ctx, pid)) n(Notifier.CH_HEALTH, t("Otomatik yedek alınamadı"), t("Yedek dosyasına erişilemedi. Ben > Yedek bölümünden dosyayı yeniden seç."), 4)
+            if (!Repo.autoBackup(ctx, pid)) n(Notifier.CH_HEALTH, t("Otomatik yedek alınamadı"), t("Yedek dosyasına erişilemedi. Ayarlar > Güvenlik bölümünden dosyayı yeniden seç."), 4)
         }
     }
 

@@ -51,4 +51,43 @@ class PrayerTest {
         assertTrue("aksam:on" in normal && "ogle:pre" in normal && "sahur" !in normal.joinToString())
         assertTrue(PrayerPlan.events(s.copy(prayerOn = false), listOf(day), d.atStartOfDay()).isEmpty())
     }
+
+    // Trabzon, 1 Ocak 2027: imsak 06:07, güneş 07:39 (öteki vakitler örnek)
+    private val trabzon = PrayerDay(LocalDate.of(2027, 1, 1), listOf("06:07", "07:39", "12:28", "14:52", "17:07", "18:33").map { LocalTime.parse(it) }, 23, 7, 1448, "test")
+
+    @Test fun fajrAlarmAtEzanByDefault() {
+        val s = Settings(prayerOn = true, prayerBefore = 15)
+        val ev = PrayerPlan.events(s, listOf(trabzon), trabzon.date.atStartOfDay()).filter { it.key == "imsak" }
+        assertEquals(listOf("ezanPre" to "06:24", "ezan" to "06:39"), ev.map { it.type to it.at.toLocalTime().toString() })
+        assertTrue(ev.all { it.time == "06:39" })
+        assertEquals(LocalTime.of(6, 39), PrayerPlan.nextOf(s, listOf(trabzon), trabzon.date.atStartOfDay())!!.second.toLocalTime())
+        // Öteki vakitler değişmez
+        assertEquals(trabzon.times.drop(1), PrayerPlan.times(s, trabzon).drop(1))
+    }
+
+    @Test fun fajrAlarmAtImsakWhenChosen() {
+        val s = Settings(prayerOn = true, prayerBefore = 15, fajrMode = "imsak")
+        val ev = PrayerPlan.events(s, listOf(trabzon), trabzon.date.atStartOfDay()).filter { it.key == "imsak" }
+        assertEquals(listOf("pre" to "05:52", "on" to "06:07"), ev.map { it.type to it.at.toLocalTime().toString() })
+        assertFalse(PrayerPlan.fajrSplit(s, trabzon))
+    }
+
+    @Test fun fajrNeverBeforeImsakAndRamadanAtImsak() {
+        for (lead in 30..90) assertFalse(PrayerPlan.fajrAt(Settings(fajrLead = lead), trabzon).isBefore(trabzon.imsak))
+        // İmsak ile güneş arası 90 dakikadan kısaysa imsakta kalır; sınır dışı süre kırpılır
+        val short = trabzon.copy(times = listOf(LocalTime.of(6, 30)) + trabzon.times.drop(1))
+        assertEquals(LocalTime.of(6, 30), PrayerPlan.fajrAt(Settings(fajrLead = 90), short))
+        assertEquals(LocalTime.of(6, 9), PrayerPlan.fajrAt(Settings(fajrLead = 500), trabzon))
+        // Ramazan: imsak hatırlatması kapalı olsa da sabah alarmı imsakta
+        val ram = trabzon.copy(hijriMonth = 9)
+        val ev = PrayerPlan.events(Settings(prayerOn = true, imsakOn = false), listOf(ram), ram.date.atStartOfDay()).first { it.key == "imsak" && it.type != "sahur" }
+        assertEquals("on" to ram.imsak, ev.type to ev.at.toLocalTime())
+    }
+
+    @Test fun oldSavedSettingsGetEzanAndKeepTheirValues() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val s = json.decodeFromString(Settings.serializer(), """{"prayerOn":true,"prayerBefore":30,"prayerKeys":["imsak","aksam"],"sahurLead":60,"cycleOn":false,"gender":"male"}""")
+        assertEquals("ezan", s.fajrMode); assertEquals(60, s.fajrLead)
+        assertEquals(30, s.prayerBefore); assertEquals(setOf("imsak", "aksam"), s.prayerKeys); assertEquals(60, s.sahurLead)
+    }
 }

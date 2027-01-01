@@ -148,6 +148,9 @@ data class Settings(
     val prayerSound: String = "",
     val prayerForceVol: Boolean = true,
     val prayerAlarmMin: Int = 3,
+    /** Sabah alarmı: "ezan" = güneşten fajrLead dk önce (Hanefi uygulaması), "imsak" = vakit girer girmez. */
+    val fajrMode: String = "ezan",
+    val fajrLead: Int = 60,
     val recV2: Boolean = false,
     val keepAlive: Boolean = true,
     val aiKey: String = "",

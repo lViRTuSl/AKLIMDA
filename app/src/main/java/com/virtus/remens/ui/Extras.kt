@@ -30,7 +30,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -76,20 +75,23 @@ fun ProfilesSection(nav: Nav) {
     var add by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var del by remember { mutableStateOf<String?>(null) }
-    Section(t("Profiller")) {
+    Section("👥 " + t("Bu telefonu kullananlar")) {
         Text(t("Aynı cihazda birden fazla kişi (ör. anne ve kızı) ayrı, şifreli verilerle kullanabilir. Hatırlatmalar tüm profiller için çalışır."), style = MaterialTheme.typography.bodySmall)
         idx.list.forEach { p ->
+            val sel = p.id == idx.active
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text((if (p.id == idx.active) "● " else "○ ") + p.name, Modifier.weight(1f).clickable {
-                    if (p.id != idx.active) {
+                Text((if (sel) "✓ " else "") + p.name, Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
+                    .background(if (sel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh).clickable {
+                    if (!sel) {
                         Repo.switchTo(p.id)
                         (ctx as? MainActivity)?.lockIfNeeded()
                     }
-                }, fontWeight = if (p.id == idx.active) FontWeight.Bold else FontWeight.Normal)
-                if (p.id != "main") TextButton(onClick = { del = p.id }) { Text(t("Sil")) }
+                }.padding(horizontal = 16.dp, vertical = 17.dp), style = MaterialTheme.typography.titleMedium,
+                    color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
+                if (p.id != "main") TextButton(onClick = { del = p.id }) { Text(t("Sil"), style = MaterialTheme.typography.titleMedium) }
             }
         }
-        OutlinedButton(onClick = { add = true }) { Text(t("+ Profil ekle")) }
+        BigBtn(t("+ Profil ekle")) { add = true }
     }
     if (add) AlertDialog(
         onDismissRequest = { add = false }, title = { Text(t("Yeni profil")) },
@@ -131,19 +133,19 @@ fun HealthConnectSection(data: AppData) {
                     if (on) launcher.launch(HealthSync.permissions) else Actions.settings { it.copy(healthConnect = false) }
                 }
                 if (s.healthConnect) {
-                    FilledTonalButton(onClick = {
+                    BigBtn(t("Şimdi eşitle")) {
                         msg = t("Eşitleniyor…")
                         scope.launch { msg = runCatching { HealthSync.sync(ctx) }.getOrElse { t("Eşitleme hatası: ") + (it.message ?: "") } }
-                    }) { Text(t("Şimdi eşitle")) }
+                    }
                     if (s.lastHealthSync > 0) Text(tf("Son eşitleme: {0}", java.time.Instant.ofEpochMilli(s.lastHealthSync).atZone(java.time.ZoneId.systemDefault()).toLocalDateTime().toString().replace('T', ' ').take(16)),
                         style = MaterialTheme.typography.bodySmall)
                 }
             }
             HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> {
                 Text(t("Health Connect güncellemesi gerekiyor."))
-                OutlinedButton(onClick = {
+                BigBtn(t("Play Store'da aç")) {
                     ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=com.google.android.apps.healthdata")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                }) { Text(t("Play Store'da aç")) }
+                }
             }
             else -> Text(t("Bu cihazda Health Connect kullanılamıyor."))
         }
@@ -183,7 +185,7 @@ fun AssistantScreen(data: AppData) {
                 busy = false
             }
         } else {
-            msgs += "model" to (local ?: t("Bunu cihaz içi asistanla yanıtlayamıyorum. Şunları sorabilirsin: \"Reglim neden gecikti?\", \"Sonraki regl ne zaman?\", \"Ovulasyon ne zaman?\", \"Bugün hangi ilaçlarım var?\", \"Stoğu biten ilaç var mı?\", \"Ağrım ne zaman artıyor?\", \"Bir uyarı var mı?\". Daha geniş sorular için Ben > Asistan ayarlarından yapay zekâyı açabilirsin."))
+            msgs += "model" to (local ?: t("Bunu cihaz içi asistanla yanıtlayamıyorum. Şunları sorabilirsin: \"Reglim neden gecikti?\", \"Sonraki regl ne zaman?\", \"Ovulasyon ne zaman?\", \"Bugün hangi ilaçlarım var?\", \"Stoğu biten ilaç var mı?\", \"Ağrım ne zaman artıyor?\", \"Bir uyarı var mı?\". Daha geniş sorular için Ayarlar > Yardım > Gelişmiş bölümünden yapay zekâyı açabilirsin."))
         }
     }
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -229,7 +231,7 @@ fun AssistantSettings(data: AppData) {
             TextF(t("Gemini API anahtarı"), key) { key = it.trim() }
             TextF(t("Model"), model) { model = it.trim() }
             Text(t("Anahtarı aistudio.google.com adresinden ücretsiz alabilirsin. Anahtar telefonda şifreli saklanır."), style = MaterialTheme.typography.bodySmall)
-            TextButton(onClick = { Actions.settings { it.copy(aiKey = key, aiModel = model.ifBlank { "gemini-2.5-flash" }) } }) { Text(t("Kaydet")) }
+            BigBtn(t("Kaydet"), Btn.MAIN) { Actions.settings { it.copy(aiKey = key, aiModel = model.ifBlank { "gemini-2.5-flash" }) } }
         }
     }
 }
@@ -295,10 +297,10 @@ fun PartnerSection(data: AppData) {
         MultiChips(opts.map { it.second }, opts.filter { it.first in s.partnerFields }.map { it.second }.toSet()) { sel ->
             Actions.settings { it.copy(partnerFields = opts.filter { o -> o.second in sel }.map { o -> o.first }.toSet()) }
         }
-        Button(onClick = {
+        BigBtn("📤 " + t("Özeti paylaş"), Btn.MAIN) {
             val text = partnerText(data)
             ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), t("Paylaş")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }) { Text(t("Özeti paylaş")) }
+        }
     }
 }
 
@@ -325,7 +327,7 @@ fun partnerText(d: AppData): String {
 @Composable
 fun LanguageSection(data: AppData) {
     val ctx = LocalContext.current
-    Section(t("Dil / Language")) {
+    Section("🌐 " + t("Dil / Language")) {
         SingleChips(listOf("system" to t("Sistem"), "tr" to t("Türkçe"), "en" to t("English")), data.settings.lang) { v ->
             Actions.settings { it.copy(lang = v) }
             (ctx as? MainActivity)?.recreate()
@@ -340,7 +342,7 @@ fun GuideScreen() {
     Column {
         Text(t("Bir konuya dokun, adımları gör."), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
         val cyc = Repo.data.value.settings.cycleOn
-        com.virtus.remens.edu.Guide.items.filter { cyc || it.icon !in setOf("🩸", "🔮") }.forEachIndexed { i, g ->
+        com.virtus.remens.edu.Guide.items.filter { cyc || it.icon !in setOf("🩸", "🔮", "🌗", "🤰", "🌙", "📈") }.forEachIndexed { i, g ->
             Card(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable { open = if (open == i) null else i },
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
@@ -390,20 +392,18 @@ fun DrugListSection() {
         val upd = com.virtus.remens.data.DrugList.updatedAt(ctx)
         if (upd > 0) Kv(t("Güncelleme"), java.time.Instant.ofEpochMilli(upd).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString())
         Text(t("Liste TİTCK'den otomatik indirilir ve 30 günde bir yenilenir. TİTCK'ye ulaşılamazsa GitHub'daki kopya kullanılır."), style = MaterialTheme.typography.bodySmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = {
-                msg = t("İndiriliyor…")
-                scope.launch {
-                    msg = withContext(Dispatchers.IO) {
-                        runCatching { com.virtus.remens.data.DrugList.update(ctx) }.fold(
-                            { (src, n) -> tf("{0} kaynağından {1} ilaç yüklendi.", src, n) },
-                            { t("İndirilemedi. İnternet bağlantını kontrol et ya da dosyadan yükle.") })
-                    }
-                    count = com.virtus.remens.data.DrugList.count(ctx)
+        BigBtn(t("Şimdi güncelle")) {
+            msg = t("İndiriliyor…")
+            scope.launch {
+                msg = withContext(Dispatchers.IO) {
+                    runCatching { com.virtus.remens.data.DrugList.update(ctx) }.fold(
+                        { (src, n) -> tf("{0} kaynağından {1} ilaç yüklendi.", src, n) },
+                        { t("İndirilemedi. İnternet bağlantını kontrol et ya da dosyadan yükle.") })
                 }
-            }) { Text(t("Şimdi güncelle")) }
-            OutlinedButton(onClick = { picker.launch(arrayOf("*/*")) }) { Text(t("Dosyadan yükle")) }
+                count = com.virtus.remens.data.DrugList.count(ctx)
+            }
         }
+        BigBtn(t("Dosyadan yükle")) { picker.launch(arrayOf("*/*")) }
         if (msg.isNotEmpty()) Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
     }
 }
@@ -417,7 +417,7 @@ fun ThemePicker(current: String, onPick: (String) -> Unit) {
         opts.forEach { (id, name, sw) ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { onPick(id) }) {
                 androidx.compose.foundation.layout.Box(
-                    Modifier.size(52.dp)
+                    Modifier.size(if (LocalBig.current) 64.dp else 52.dp)
                         .clip(androidx.compose.foundation.shape.CircleShape)
                         .background(androidx.compose.ui.graphics.Brush.sweepGradient(sw + sw.first()))
                         .then(if (id == current) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, androidx.compose.foundation.shape.CircleShape) else Modifier),
@@ -437,21 +437,19 @@ fun UpdateSection(data: AppData) {
     var msg by remember { mutableStateOf("") }
     var avail by remember { mutableStateOf<com.virtus.remens.data.Updater.Info?>(null) }
     var busy by remember { mutableStateOf(false) }
-    Section(t("Güncellemeler")) {
+    Section("🔄 " + t("Güncellemeler")) {
         Kv(t("Sürüm"), com.virtus.remens.BuildConfig.VERSION_NAME)
         SwitchRow(t("Otomatik güncelleme"), data.settings.autoUpdate, t("Yeni sürüm GitHub'da yayımlanınca indirilir, kurulum için onayın istenir")) { on -> Actions.settings { it.copy(autoUpdate = on) } }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(enabled = !busy, onClick = {
-                busy = true; msg = t("Kontrol ediliyor…")
-                scope.launch {
-                    val r = withContext(Dispatchers.IO) { runCatching { com.virtus.remens.data.Updater.check() } }
-                    avail = r.getOrNull()
-                    msg = when { r.isFailure -> t("Sunucuya ulaşılamadı."); avail == null -> t("Uygulama güncel."); else -> tf("Yeni sürüm: {0}", avail!!.versionName) }
-                    busy = false
-                }
-            }) { Text(t("Şimdi kontrol et")) }
-            avail?.let { info -> Button(enabled = !busy, onClick = { startUpdate(ctx, scope, info) { msg = it } }) { Text(t("Güncelle")) } }
+        BigBtn(t("Şimdi kontrol et"), enabled = !busy) {
+            busy = true; msg = t("Kontrol ediliyor…")
+            scope.launch {
+                val r = withContext(Dispatchers.IO) { runCatching { com.virtus.remens.data.Updater.check() } }
+                avail = r.getOrNull()
+                msg = when { r.isFailure -> t("Sunucuya ulaşılamadı."); avail == null -> t("Uygulama güncel."); else -> tf("Yeni sürüm: {0}", avail!!.versionName) }
+                busy = false
+            }
         }
+        avail?.let { info -> BigBtn(t("Güncelle"), Btn.MAIN, enabled = !busy) { startUpdate(ctx, scope, info) { msg = it } } }
         if (msg.isNotEmpty()) Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
     }
 }
@@ -553,5 +551,5 @@ private fun NanoRow(on: Boolean) {
         else -> t("Kontrol ediliyor…")
     }) { v -> Actions.settings { it.copy(nanoOn = v) }; if (v) com.virtus.remens.ai.Nano.onForeground() }
     if (on && st == com.virtus.remens.ai.Nano.State.DOWNLOADABLE)
-        TextButton(onClick = { com.virtus.remens.ai.Nano.download() }) { Text(t("Modeli indir")) }
+        BigBtn(t("Modeli indir")) { com.virtus.remens.ai.Nano.download() }
 }

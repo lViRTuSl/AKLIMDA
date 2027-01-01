@@ -18,8 +18,8 @@ android {
         applicationId = "com.virtus.remens"
         minSdk = 26
         targetSdk = 35
-        versionCode = 20
-        versionName = "4.4.0"
+        versionCode = 21
+        versionName = "4.5.0"
     }
     signingConfigs {
         if (keyProps.getProperty("storeFile") != null) create("release") {

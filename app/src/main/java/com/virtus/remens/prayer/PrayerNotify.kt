@@ -19,10 +19,17 @@ object PrayerNotify {
         "imsak" -> "Sabah (İmsak)"; "gunes" -> "Güneş"; "ogle" -> "Öğle"; "ikindi" -> "İkindi"; "aksam" -> "Akşam"; else -> "Yatsı"
     })
 
+    /** Ekran adı: Sabah alarmı ezan saatindeyse "Sabah ezanı", değilse vakit adı. */
+    fun label(i: Int, split: Boolean) = if (i == 0 && split) t("Sabah ezanı") else name(PrayerCalc.keys[i]).substringBefore(" (")
+
     @SuppressLint("MissingPermission")
     fun show(ctx: Context, id: Int, s: Settings, key: String, type: String, time: String, late: Boolean = false) {
         val place = PrayerRepo.loc(ctx)?.place ?: ""
+        val imsak = if (type == "ezan" || type == "ezanPre") runCatching { PrayerRepo.day(ctx, java.time.LocalDate.now(), s.hijriAdj)?.imsak }.getOrNull() else null
+        val ezanText = tf("Ezan {0}", time) + (imsak?.let { " · " + tf("İmsak {0}", it) } ?: "") + " · $place"
         val (title, text) = when (type) {
+            "ezan" -> "🕌 " + t("Sabah ezanı vakti") to ezanText
+            "ezanPre" -> "🕌 " + tf("Sabah ezanına {0} dk", s.prayerBefore) to ezanText
             "pre" -> "🕌 " + tf("{0} vaktine {1} dk", name(key), s.prayerBefore) to "$time · $place"
             "sahur" -> "🌙 " + t("Sahur vakti") to tf("İmsaka {0} dk kaldı ({1})", s.sahurLead, time)
             "imsak" -> "🌙 " + t("İmsak vakti: oruç başladı") to tf("Sabah namazı vakti girdi · {0}", time)
@@ -32,7 +39,7 @@ object PrayerNotify {
             else -> if (key == "gunes") "🌅 " + t("Güneş doğuyor") to tf("Sabah namazının vakti çıkıyor · {0}", time)
                     else "🕌 " + tf("{0} vakti", name(key)) to "$time · $place"
         }
-        val alarm = (s.prayerAlarm || type == "test") && type != "pre" && type != "iftarPre" && key != "gunes" && !late
+        val alarm = (s.prayerAlarm || type == "test") && type != "pre" && type != "iftarPre" && type != "ezanPre" && key != "gunes" && !late
         // Asıl yol: alarm servisi (kanal ayarından bağımsız ses + tam ekran). Başlatılamazsa bildirim alarmına düş.
         if (alarm && PrayerAlarmService.start(ctx, title, text, s.prayerSound, s.prayerAlarmMin, s.prayerForceVol)) {
             val rec = NotificationCompat.Builder(ctx, Notifier.CH_PRAYER_INFO).setSmallIcon(R.drawable.ic_stat)

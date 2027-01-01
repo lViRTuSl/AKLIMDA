@@ -58,6 +58,16 @@ fun Section(title: String, modifier: Modifier = Modifier, accent: Color? = null,
         }
         return
     }
+    if (LocalBig.current) {
+        Card(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (title.isNotEmpty()) Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                content()
+            }
+        }
+        return
+    }
     Card(
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
         colors = CardDefaults.cardColors(containerColor = accent?.copy(alpha = 0.12f) ?: MaterialTheme.colorScheme.surfaceContainerLow)
@@ -80,6 +90,10 @@ fun BackBar(title: String, onBack: () -> Unit, actions: @Composable () -> Unit =
 
 @Composable
 fun MultiChips(options: List<String>, selected: Set<String>, onChange: (Set<String>) -> Unit) {
+    if (LocalBig.current) {
+        Column { options.forEach { o -> BigSwitch(t(o), o in selected) { on -> onChange(if (on) selected + o else selected - o) } } }
+        return
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         options.forEach { o ->
             FilterChip(selected = o in selected, onClick = { onChange(if (o in selected) selected - o else selected + o) }, label = { Text(com.virtus.remens.data.L.t(o)) })
@@ -89,6 +103,11 @@ fun MultiChips(options: List<String>, selected: Set<String>, onChange: (Set<Stri
 
 @Composable
 fun <T> SingleChips(options: List<Pair<T, String>>, value: T, onChange: (T) -> Unit) {
+    if (LocalBig.current) {
+        if (options.size <= 4 && options.all { it.second.length <= 7 }) BigSegments(options, value, onChange)
+        else BigChoices(options.map { Triple(it.first, it.second, "") }, value, onChange)
+        return
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         options.forEach { (v, label) ->
             FilterChip(selected = v == value, onClick = { onChange(v) }, label = { Text(com.virtus.remens.data.L.t(label)) })
@@ -98,6 +117,7 @@ fun <T> SingleChips(options: List<Pair<T, String>>, value: T, onChange: (T) -> U
 
 @Composable
 fun Stepper(label: String, value: Int, range: IntRange, step: Int = 1, suffix: String = "", onChange: (Int) -> Unit) {
+    if (LocalBig.current) { BigStepper(label, value, range, step, suffix, onChange); return }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f))
         IconButton(onClick = { onChange((value - step).coerceIn(range)) }) { Icon(Icons.Default.Remove, t("Azalt")) }
@@ -108,6 +128,7 @@ fun Stepper(label: String, value: Int, range: IntRange, step: Int = 1, suffix: S
 
 @Composable
 fun SwitchRow(label: String, checked: Boolean, sub: String = "", onChange: (Boolean) -> Unit) {
+    if (LocalBig.current) { BigSwitch(label, checked, sub, onChange); return }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(label)
@@ -134,21 +155,27 @@ fun TextF(label: String, value: String, modifier: Modifier = Modifier.fillMaxWid
 @Composable
 fun DateButton(label: String, date: LocalDate?, max: LocalDate? = null, onPick: (LocalDate) -> Unit) {
     val ctx = LocalContext.current
-    OutlinedButton(onClick = {
+    PickButton("${label}: ${date?.short() ?: t("seç")}", "📅") {
         val d = date ?: LocalDate.now()
         val dlg = DatePickerDialog(ctx, { _, y, m, day -> onPick(LocalDate.of(y, m + 1, day)) }, d.year, d.monthValue - 1, d.dayOfMonth)
         max?.let { dlg.datePicker.maxDate = it.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() + 86_399_000 }
         dlg.show()
-    }) { Text("${label}: ${date?.short() ?: t("seç")}") }
+    }
 }
 
 @Composable
 fun TimeButton(label: String, time: String, onPick: (String) -> Unit) {
     val ctx = LocalContext.current
-    OutlinedButton(onClick = {
+    PickButton(if (label.isEmpty()) time else "${label}: ${time}", "🕒") {
         val t = try { LocalTime.parse(time) } catch (e: Exception) { LocalTime.of(9, 0) }
         TimePickerDialog(ctx, { _, h, m -> onPick("%02d:%02d".format(h, m)) }, t.hour, t.minute, true).show()
-    }) { Text(if (label.isEmpty()) time else "${label}: ${time}") }
+    }
+}
+
+/** Tarih/saat seçtiren düğme: ayar sayfasında büyük, öteki ekranlarda eskisi gibi. */
+@Composable
+private fun PickButton(text: String, icon: String, onClick: () -> Unit) {
+    if (LocalBig.current) BigBtn("$icon $text", onClick = onClick) else OutlinedButton(onClick = onClick) { Text(text) }
 }
 
 @Composable

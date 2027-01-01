@@ -7,7 +7,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,38 +37,6 @@ import com.virtus.remens.domain.Pregnancy
 import com.virtus.remens.domain.Voice
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-
-/** Ayarların en üstünde: Döngü / Gebelik / Menopoz modu. */
-@Composable
-fun ModeSelector(data: AppData) {
-    val s = data.settings
-    if (s.gender == "male" || !s.cycleOn) return
-    val modes = listOf(
-        Triple(Goal.TRACK, "🌸", t("Döngü")) to listOf(Color(0xFFE64980), Color(0xFFF783AC)),
-        Triple(Goal.PREGNANT, "🤰", t("Gebelik")) to listOf(Color(0xFF7950F2), Color(0xFFB197FC)),
-        Triple(Goal.PERIMENOPAUSE, "🌙", t("Menopoz")) to listOf(Color(0xFF1098AD), Color(0xFF66D9E8))
-    )
-    val cur = when (s.goal) { Goal.PREGNANT -> Goal.PREGNANT; Goal.PERIMENOPAUSE -> Goal.PERIMENOPAUSE; else -> Goal.TRACK }
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-        Text(t("Mod"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            modes.forEach { (m, colors) ->
-                val sel = m.first == cur
-                Column(
-                    Modifier.weight(1f).height(92.dp).clip(RoundedCornerShape(22.dp))
-                        .background(if (sel) Brush.linearGradient(colors) else Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.surfaceContainerHigh)))
-                        .clickable { if (m.first != cur) Actions.settings { it.copy(goal = m.first) } }.padding(10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
-                ) {
-                    Text(m.second, style = MaterialTheme.typography.headlineMedium)
-                    Text(m.third, fontWeight = FontWeight.Bold, color = if (sel) Color.White else MaterialTheme.colorScheme.onSurface)
-                }
-            }
-        }
-        if (cur == Goal.PREGNANT) DateButton(t("Son adet tarihi"), s.pregnancyStart.toDate(), max = LocalDate.now()) { d -> Actions.settings { it.copy(pregnancyStart = d.toString()) } }
-    }
-}
 
 @Composable
 private fun GlassCard(colors: List<Color>, content: @Composable ColumnScope.() -> Unit) {

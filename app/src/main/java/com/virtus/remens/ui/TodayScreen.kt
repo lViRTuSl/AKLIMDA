@@ -95,7 +95,7 @@ fun TodayScreen(data: AppData, nav: Nav, modifier: Modifier) {
             } else if (s.goal == Goal.PREGNANT) {
                 val w = CycleEngine.pregnancyWeek(data)
                 Section(t("Gebelik"), accent = Pal.luteal) {
-                    if (w == null) Text(t("Son adet tarihini Ben > Profil bölümünden gir."))
+                    if (w == null) Text(t("Son adet tarihini Ayarlar > Döngü bölümünden gir."))
                     else {
                         Text(tf("{0}. hafta {1}. gün", w.first, w.second), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                         CycleEngine.dueDate(data)?.let { Text(tf("Tahmini doğum tarihi: {0}", it.long())) }

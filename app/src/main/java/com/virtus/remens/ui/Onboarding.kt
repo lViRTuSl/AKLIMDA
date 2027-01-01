@@ -52,7 +52,9 @@ fun Onboarding() {
     var pos by remember { mutableIntStateOf(0) }
     var male by remember { mutableStateOf<Boolean?>(null) }
     // -1: cinsiyet, 0: hoş geldin, 1: hedef, 2: son regl, 3: doğum kontrol + alerji, 4: modüller, 5: düzen
-    val steps = if (male == true) listOf(-1, 0, 3, 4, 5) else listOf(-1, 0, 1, 2, 3, 4, 5)
+    var cyc by remember { mutableStateOf(true) }
+    val noCycle = male == true || !cyc
+    val steps = if (noCycle) listOf(-1, 0, 3, 4, 5) else listOf(-1, 0, 1, 2, 3, 4, 5)
     val step = steps[pos.coerceIn(0, steps.size - 1)]
     var name by remember { mutableStateOf("") }
     var birth by remember { mutableStateOf("") }
@@ -101,7 +103,7 @@ fun Onboarding() {
         Repo.update { d ->
             d.copy(
                 settings = d.settings.copy(
-                    gender = if (male == true) "male" else "female", cycleOn = male != true,
+                    gender = if (male == true) "male" else "female", cycleOn = !noCycle,
                     onboarded = true, name = name.trim(), birthYear = birth.toIntOrNull() ?: 0, goal = goal,
                     avgCycle = cycle, avgPeriod = period, modules = modules, wake = wake, sleep = sleep,
                     pinHash = if (pin.length >= 4) Crypto.hashPin(pin, salt) else "", pinSalt = if (pin.length >= 4) salt else "",
@@ -143,6 +145,7 @@ fun Onboarding() {
                             }
                         }
                     }
+                    if (male == false) SwitchRow(t("Regl / döngü takibi"), cyc, t("Kapalıyken regl ve döngüyle ilgili her şey gizlenir")) { cyc = it; if (!it) { contra = Contra.NONE; goal = Goal.TRACK } }
                     Text(if (male == true) t("Erkek modunda regl takibi kapalı gelir; ilaç, takviye, su, egzersiz ve sağlık takibi açıktır. İstersen Ayarlar'dan döngü takibini açabilirsin.")
                          else t("Kadın modunda regl, döngü, gebelik ve menopoz dahil tüm özellikler açıktır."), style = MaterialTheme.typography.bodySmall)
                 }
@@ -174,11 +177,11 @@ fun Onboarding() {
                     }
                 }
                 3 -> {
-                    if (male != true) {
+                    if (!noCycle) {
                     Text(t("Doğum kontrol yöntemi"), style = MaterialTheme.typography.headlineSmall)
                     SingleChips(Contra.entries.map { it to it.label }, contra) { contra = it }
                     } else Text(t("Alerjiler"), style = MaterialTheme.typography.headlineSmall)
-                    if (male != true && contra != Contra.NONE) {
+                    if (!noCycle && contra != Contra.NONE) {
                         DateButton(if (contra == Contra.PILL) t("Paket başlangıcı") else t("Son uygulama"), contraStart) { contraStart = it }
                         TimeButton(t("Hatırlatma saati"), contraTime) { contraTime = it }
                     }

@@ -19,7 +19,6 @@ import com.virtus.remens.data.Repo
 import com.virtus.remens.domain.CycleEngine
 import com.virtus.remens.domain.DoseItem
 import com.virtus.remens.domain.MedEngine
-import com.virtus.remens.prayer.PrayerCalc
 import com.virtus.remens.prayer.PrayerNotify
 import com.virtus.remens.prayer.PrayerPlan
 import com.virtus.remens.prayer.PrayerRepo
@@ -66,20 +65,23 @@ class StatusService : Service() {
             val names = dose.joinToString(", ") { it.med.name }
             if (s.prayerOn) {
                 val days = (0..1L).mapNotNull { PrayerRepo.day(ctx, LocalDate.now().plusDays(it), s.hijriAdj) }
-                val next = PrayerPlan.nextOf(days, now)
+                val next = PrayerPlan.nextOf(s, days, now)
                 if (days.isNotEmpty() && next != null) {
                     val (i, at) = next
                     val left = Duration.between(now, at)
                     val h = left.toHours(); val m = left.toMinutes() % 60
                     val d0 = days.first()
+                    val dn = days.firstOrNull { it.date == at.toLocalDate() } ?: d0
                     val name = when {
                         d0.ramadan && i == 4 && s.iftarOn -> t("İftar")
-                        d0.ramadan && i == 0 && s.imsakOn -> t("İmsak")
-                        else -> PrayerNotify.name(PrayerCalc.keys[i]).substringBefore(" (")
+                        dn.ramadan && i == 0 && s.imsakOn -> t("İmsak")
+                        else -> PrayerNotify.label(i, PrayerPlan.fajrSplit(s, dn))
                     }
                     val title = "🕌 " + tf("Sıradaki: {0} · {1}", name, at.toLocalTime().toString())
                     val text = if (h > 0) tf("{0} sa {1} dk kaldı", h, m) else tf("{0} dk kaldı", m)
-                    val all = PrayerCalc.keys.mapIndexed { k, key -> PrayerNotify.name(key).substringBefore(" (") + " " + d0.times[k] }.joinToString(" · ")
+                    val split0 = PrayerPlan.fajrSplit(s, d0)
+                    val all = (if (split0) tf("İmsak {0}", d0.imsak) + " · " else "") +
+                        PrayerPlan.times(s, d0).mapIndexed { k, tm -> PrayerNotify.label(k, split0) + " " + tm }.joinToString(" · ")
                     val place = PrayerRepo.loc(ctx)?.place?.substringBefore(',') ?: ""
                     if (dose.isNotEmpty()) return arrayOf<Any>(title, "$text · 💊 ${dose.first().slot} $names",
                         "$text · $place\n💊 " + tf("Sıradaki doz: {0} · {1}", dose.first().slot, names) + "\n$all", 5)

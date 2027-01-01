@@ -10,6 +10,19 @@ data class GuideItem(val icon: String, val trTitle: String, val trSteps: List<St
 /** Uygulama içi kullanma kılavuzu: kısa, adım adım. */
 object Guide {
     val items = listOf(
+        GuideItem("⚙️", "Ayarları nasıl değiştiririm?", listOf(
+            "Alttaki \"Ayarlar\"a dokun.",
+            "Üstteki büyük kutulardan konunu seç: İlaç, Namaz, Sağlık, Bildirim, Kişisel, Güvenlik, Yardım.",
+            "Altında yalnız o konunun ayarları çıkar. Değiştirdiğin an kaydedilir, ayrıca kaydetmen gerekmez.",
+            "\"Bildirim\" kutusunda kırmızı ünlem varsa dokun ve \"Düzelt\"e bas; yoksa alarmlar çalmayabilir.",
+            "Regl ayarları \"Döngü\" kutusundadır. Kullanmıyorsan Ayarlar > Kişisel'den \"Regl / döngü takibi\"ni kapat; kutu ve regl ekranları gizlenir."
+        ), "How do I change settings?", listOf(
+            "Tap \"Settings\" at the bottom.",
+            "Pick a topic from the large boxes at the top: Medicine, Prayer, Health, Alerts, Personal, Security, Help.",
+            "Only that topic's settings appear below. Changes are saved at once.",
+            "If \"Alerts\" shows a red mark, tap it and press \"Fix\"; otherwise alarms may not ring.",
+            "Period settings are in the \"Cycle\" box. If you don't use them, turn off \"Period / cycle tracking\" in Settings > Personal; the box and period screens disappear."
+        )),
         GuideItem("🚀", "İlk kurulum", listOf(
             "Hedefini seç (takip, gebelik isteği, gebelik, doğum kontrol, menopoz).",
             "Son regl başlangıç tarihini gir. Hatırlamıyorsan boş bırak, ilk reglinde \"Regl başladı\"ya dokun.",
@@ -25,12 +38,12 @@ object Guide {
             "Regl başladığı gün Bugün ekranında \"Regl başladı\"ya dokun.",
             "Bittiğinde \"Regl bitti\"ye dokun. Unutursan AKLIMDA ertesi gün sorar.",
             "Geçmiş bir tarih için Takvim'de güne dokun, \"Regl başladı / bitti\" seç.",
-            "Eski kayıtlarını Ben > Sağlık kayıtları > Regl kayıtlarını düzenle bölümünden toplu ekleyebilirsin."
+            "Eski kayıtlarını Ayarlar > Döngü > Regl kayıtlarını düzenle bölümünden toplu ekleyebilirsin."
         ), "How do I log my period?", listOf(
             "On the day it starts, tap \"Period started\" on the Today screen.",
             "Tap \"Period ended\" when it's over. If you forget, AKLIMDA asks the next day.",
             "For a past date, tap the day in Calendar and choose \"Period started / ended\".",
-            "Add older periods in bulk via Me > Health records > Edit period records."
+            "Add older periods in bulk via Settings > Cycle > Edit period records."
         )),
         GuideItem("📝", "Günlük kayıt", listOf(
             "Sağ alttaki + düğmesine dokun.",
@@ -69,96 +82,96 @@ object Guide {
         )),
         GuideItem("⏰", "İlaç hatırlatmasına cevap", listOf(
             "Bildirimdeki \"Aldım\"a dokun; doz işaretlenir ve stoktan düşer.",
-            "\"Ertele\" 10 dakika sonra yeniden hatırlatır (süreyi Ben > Hatırlatmalar'dan değiştir).",
+            "\"Ertele\" 10 dakika sonra yeniden hatırlatır (süreyi Ayarlar > İlaç'tan değiştir).",
             "\"Atla\" dozu atlanmış olarak kaydeder.",
             "Gerektiğinde alınan ilaçlarda (ağrı kesici) \"Aldım\" dediğinde günlük sınır ve çift doz kontrol edilir.",
             "Kutuyu okutarak da \"Aldım\" diyebilirsin: İlaçlar > Barkodla \"Aldım\"."
         ), "Responding to medication reminders", listOf(
             "Tap \"Taken\" in the notification; the dose is marked and stock is reduced.",
-            "\"Snooze\" reminds you again in 10 minutes (change it in Me > Reminders).",
+            "\"Snooze\" reminds you again in 10 minutes (change it in Settings > Medicine).",
             "\"Skip\" records the dose as skipped.",
             "For as-needed medicines (pain relief), tapping \"Taken\" checks your daily limit and double dosing.",
             "You can also mark a dose by scanning the box: Meds > \"Taken\" by barcode."
         )),
         GuideItem("🔔", "Bildirimler gelmiyorsa", listOf(
-            "Ben > Bildirim izinleri bölümünde bildirimler ve tam zamanlı alarm \"Açık\" olmalı.",
+            "Ayarlar > Bildirim'e dokun. ❌ görünen satırlarda \"Düzelt\"e bas; hepsi ✅ olmalı.",
             "Telefon ayarlarında AKLIMDA'yı pil optimizasyonundan çıkar (özellikle Xiaomi, Huawei, Samsung).",
-            "Ben > Hatırlatmalar'da ilgili hatırlatmanın açık olduğunu kontrol et.",
+            "Ayarlar'da ilgili sekmede (İlaç, Namaz, Sağlık) hatırlatmanın açık olduğunu kontrol et.",
             "Telefonu yeniden başlattıktan sonra hatırlatmalar otomatik yeniden kurulur."
         ), "If notifications don't arrive", listOf(
-            "In Me > Notification permissions, notifications and exact alarms must be \"On\".",
+            "Tap Settings > Alerts. Press \"Fix\" on any line with ❌; all should be ✅.",
             "In phone settings, exclude AKLIMDA from battery optimisation (especially Xiaomi, Huawei, Samsung).",
-            "Check that the reminder is switched on in Me > Reminders.",
+            "Check that the reminder is switched on in its Settings tab (Medicine, Prayer, Health).",
             "Reminders are set up again automatically after a restart."
         )),
         GuideItem("💧", "Su, egzersiz, uyku ve sağlık takibi", listOf(
-            "Ben > Modüller'den istediğin takibi aç (su, egzersiz, uyku, kilo, tansiyon, cilt, tahliller, randevular).",
+            "Ayarlar > Sağlık'tan istediğin takibi aç (su, egzersiz, uyku, kilo, tansiyon, cilt, tahliller, randevular).",
             "Su kartındaki \"+250 ml\" ile ya da bildirimdeki düğmeyle su ekle.",
-            "Saat veya sağlık uygulaması kullanıyorsan Ben > Health Connect'i aç; adım, uyku ve kilo otomatik gelir.",
+            "Saat veya sağlık uygulaması kullanıyorsan Ayarlar > Sağlık > Gelişmiş bölümünden Health Connect'i aç; adım, uyku ve kilo otomatik gelir.",
             "Analiz sekmesi tüm grafikleri ve kişisel kalıplarını gösterir."
         ), "Water, exercise, sleep and health tracking", listOf(
-            "Turn on what you want in Me > Modules (water, exercise, sleep, weight, blood pressure, skin, labs, appointments).",
+            "Turn on what you want in Settings > Health (water, exercise, sleep, weight, blood pressure, skin, labs, appointments).",
             "Add water with \"+250 ml\" on the water card or the notification button.",
-            "If you use a watch or health app, turn on Me > Health Connect; steps, sleep and weight come in automatically.",
+            "If you use a watch or health app, turn on Health Connect in Settings > Health > Advanced; steps, sleep and weight come in automatically.",
             "The Analysis tab shows all charts and your personal patterns."
         )),
         GuideItem("⚠️", "Uyarılar ne anlama gelir?", listOf(
             "Turuncu: dikkat et (ör. düzensiz döngü, ilaç etkileşimi).",
             "Kırmızı: hekime danış (ör. çok yoğun kanama, 90 gün regl yok, gebelikte kanama).",
-            "Uyarılar tanı değildir; hekiminle konuşurken Ben > Doktor raporu (PDF) çok işe yarar.",
+            "Uyarılar tanı değildir; hekiminle konuşurken Ayarlar > Sağlık > Doktor raporu (PDF) çok işe yarar.",
             "Acil durumda 112'yi ara."
         ), "What do alerts mean?", listOf(
             "Orange: pay attention (e.g. irregular cycle, drug interaction).",
             "Red: see a doctor (e.g. very heavy bleeding, no period for 90 days, bleeding in pregnancy).",
-            "Alerts are not a diagnosis; Me > Doctor report (PDF) is very useful at your appointment.",
+            "Alerts are not a diagnosis; Settings > Health > Doctor report (PDF) is very useful at your appointment.",
             "In an emergency call 112."
         )),
         GuideItem("💬", "Asistan", listOf(
             "Bugün ekranında \"Asistana sor\"a dokun.",
             "Hazır sorulardan birini seç ya da kendi sorunu yaz: \"Reglim neden gecikti?\" gibi.",
             "Asistan normalde yalnızca telefondaki verilerle çalışır.",
-            "Daha geniş sorular için Ben > Asistan ve yapay zekâ bölümünden kendi Gemini anahtarını girebilirsin."
+            "Daha geniş sorular için Ayarlar > Yardım > Gelişmiş bölümünden kendi Gemini anahtarını girebilirsin."
         ), "Assistant", listOf(
             "Tap \"Ask the assistant\" on Today.",
             "Pick a suggested question or type your own, e.g. \"Why is my period late?\".",
             "By default the assistant works only with data on your phone.",
-            "For broader questions you can enter your own Gemini key in Me > Assistant and AI."
+            "For broader questions you can enter your own Gemini key in Settings > Help > Advanced."
         )),
         GuideItem("👨‍👩‍👧", "Profiller ve paylaşım", listOf(
-            "Ben > Profiller > + Profil ekle ile aynı telefonda başka biri için ayrı profil aç.",
+            "Ayarlar > Kişisel > + Profil ekle ile aynı telefonda başka biri için ayrı profil aç.",
             "Profil adına dokunarak geçiş yap; her profilin PIN'i ve verisi ayrıdır.",
-            "Ben > Partner / aile ile paylaş: neyi paylaşacağını seç, \"Özeti paylaş\" ile mesaj olarak gönder."
+            "Ayarlar > Sağlık > Gelişmiş > Partner / aile ile paylaş: neyi paylaşacağını seç, \"Özeti paylaş\" ile mesaj olarak gönder."
         ), "Profiles and sharing", listOf(
-            "Create a separate profile for someone else on the same phone with Me > Profiles > + Add profile.",
+            "Create a separate profile for someone else on the same phone with Settings > Personal > + Add profile.",
             "Tap a profile name to switch; each profile has its own PIN and data.",
-            "Me > Share with partner / family: choose what to share and send it as a message with \"Share summary\"."
+            "Settings > Health > Advanced > Share with partner / family: choose what to share and send it as a message with \"Share summary\"."
         )),
         GuideItem("🔒", "Gizlilik ve güvenlik", listOf(
             "Tüm verin şifreli olarak yalnızca telefonunda saklanır; hesap yoktur.",
-            "Ben > Gizlilik: PIN, parmak izi, kilit ekranında gizli bildirim ve \"Notlarım\" adıyla kamuflaj simgesi.",
+            "Ayarlar > Güvenlik: PIN, parmak izi, kilit ekranında gizli bildirim ve \"Notlarım\" adıyla kamuflaj simgesi.",
             "Panik silme tüm verileri anında siler; geri alınamaz."
         ), "Privacy and security", listOf(
             "All your data is stored encrypted only on your phone; there is no account.",
-            "Me > Privacy: PIN, fingerprint, private lock-screen notifications and a disguise icon named \"Notes\".",
+            "Settings > Security: PIN, fingerprint, private lock-screen notifications and a disguise icon named \"Notes\".",
             "Panic wipe deletes all data instantly; it cannot be undone."
         )),
         GuideItem("💾", "Yedekleme ve telefon değiştirme", listOf(
-            "Ben > Yedek ve rapor > Yedek al: bir parola belirle, dosyayı Google Drive'a veya telefona kaydet.",
+            "Ayarlar > Güvenlik > Yedek al: bir parola belirle, dosyayı Google Drive'a veya telefona kaydet.",
             "Otomatik yedeği kur: AKLIMDA her hafta aynı dosyanın üzerine şifreli yedek yazar.",
-            "Yeni telefonda AKLIMDA'yı kur, kurulumu geç, Ben > Yedekten yükle ile dosyayı seç ve parolanı gir.",
-            "Başka uygulamadan geliyorsan Ben > Sağlık kayıtları > Başka uygulamadan içe aktar."
+            "Yeni telefonda AKLIMDA'yı kur, kurulumu geç, Ayarlar > Güvenlik > Yedekten yükle ile dosyayı seç ve parolanı gir.",
+            "Başka uygulamadan geliyorsan Ayarlar > Döngü > Başka uygulamadan içe aktar."
         ), "Backup and changing phones", listOf(
-            "Me > Backup and report > Back up: set a password and save the file to Google Drive or your phone.",
+            "Settings > Security > Back up: set a password and save the file to Google Drive or your phone.",
             "Set up automatic backup: AKLIMDA writes an encrypted backup over the same file every week.",
-            "On a new phone install AKLIMDA, finish setup, then Me > Restore from backup, pick the file and enter your password.",
-            "Coming from another app? Me > Health records > Import from another app."
+            "On a new phone install AKLIMDA, finish setup, then Settings > Security > Restore from backup, pick the file and enter your password.",
+            "Coming from another app? Settings > Cycle > Import from another app."
         )),
         GuideItem("🌗", "Mod seçimi: Döngü, Gebelik, Menopoz", listOf(
-            "Ben ekranının en üstündeki kartlardan modunu seç.",
+            "Ayarlar > Döngü > \"Hangi dönemdesin?\" bölümünden modunu seç.",
             "Gebelik modunda son adet tarihini gir; hafta, trimester ve tahmini doğum tarihi hesaplanır.",
             "Modu istediğin an değiştirebilirsin; kayıtların silinmez."
         ), "Mode: Cycle, Pregnancy, Menopause", listOf(
-            "Pick your mode from the cards at the top of the Me screen.",
+            "Pick your mode in Settings > Cycle > \"Which stage are you in?\".",
             "In Pregnancy mode enter your last period date; week, trimester and due date are calculated.",
             "You can switch modes any time; your logs are kept."
         )),
@@ -204,30 +217,32 @@ object Guide {
         )),
         GuideItem("💊", "İlaç hatırlatmaları: hızlı işlem ve alarm", listOf(
             "Bildirimdeki Aldım / Ertele / Atla düğmeleri kilit ekranında da çalışır.",
-            "Ben > Hatırlatmalar > \"Sıradaki ilaç dozu\": \"Bildirim alanında göster\" dozu 1 saat kala sessizce yazar; \"Sesli bildirim\" doz saatinde, 1 saat önce ya da kapalı olabilir.",
-            "Ben > Hatırlatmalar > \"Alarm gibi tam ekran ilaç hatırlatması\"nı açarsan ekran kilitliyken fotoğraflı tam ekran açılır.",
+            "Ayarlar > İlaç: sesin ilaç saatinde mi, 1 saat önce mi çalacağını ya da hiç çalmayacağını seç. \"Bildirim alanında göster\" dozu 1 saat kala sessizce yazar.",
+            "Ayarlar > İlaç > \"Tam ekran hatırlat\"ı açarsan ekran kilitliyken fotoğraflı tam ekran açılır.",
             "Ana ekrana \"Sıradaki doz\" ve \"Döngü günü\" widget'larını ekleyebilirsin (ana ekrana uzun bas > Widget'lar)."
         ), "Medicine reminders: quick actions and alarm", listOf(
             "Taken / Snooze / Skip buttons in the notification also work on the lock screen.",
-            "Me > Reminders > \"Next medicine dose\": \"Show in the notification area\" shows the dose silently 1 hour before; \"Sound notification\" can be at dose time, 1 hour before or off.",
-            "Turn on Me > Reminders > \"Full-screen alarm-style medicine reminder\" to open a full-screen photo reminder even when locked.",
+            "Settings > Medicine: choose whether the sound plays at medicine time, 1 hour before or not at all. \"Show in the notification area\" shows the dose silently 1 hour before.",
+            "Turn on Settings > Medicine > \"Full-screen reminder\" to open a full-screen photo reminder even when locked.",
             "Add the \"Next dose\" and \"Cycle day\" widgets to your home screen (long-press home > Widgets)."
         )),
         GuideItem("🕌", "Namaz vakitleri ve Ramazan", listOf(
-            "Alttaki \"Namaz\" sekmesine dokun, \"Namaz ayarları\" anahtarını aç ve konum iznini ver (istemezsen şehir/ilçe yaz).",
+            "Alttaki \"Namaz\" sekmesine dokun, \"Namaz vakitlerini hatırlat\"ı aç ve konum iznini ver (istemezsen şehir/ilçe yaz).",
             "Vakitler Diyanet İşleri tablosundan alınır; internet yoksa Diyanet yöntemiyle telefonda hesaplanır.",
             "Konum 6 saatte bir güncellenir. Uygulama kapalıyken de güncellensin istersen \"Arka planda da güncelle\"ye dokun.",
-            "Hatırlatmalar: hangi vakitler, vaktinde ve/veya 15–30 dk önce, alarm sesi ve süresi. \"Dosya\" ile kendi ezan kaydını seçebilirsin.",
+            "Sabah alarmı ezan saatinde çalar: Hanefi mezhebine göre güneş doğmadan 60 dakika önce. Ayarlar > Namaz'dan süreyi 30–90 dakika yapabilir ya da \"İmsakta\"yı seçebilirsin. Ezan saati ile göre değişebilir; Ramazan'da alarm kendiliğinden imsakta çalar.",
+            "Ayarlar > Namaz: hangi vakitler, 15–30 dk önce de hatırlatma, alarm sesi ve süresi. \"Telefondan ezan kaydı seç\" ile kendi kaydını kullanabilirsin.",
             "Ramazan'da sahur (30–90 dk önce), imsak ve iftar hatırlatmaları kendiliğinden başlar.",
-            "\"Alarm güvenilirliği\" bölümündeki tüm maddeler ✅ olmalı; \"Test alarmı\" ile kilit ekranında dene.",
+            "Ayarlar > Bildirim'deki tüm maddeler ✅ olmalı; \"Alarmı dene\" ile kilit ekranında dene.",
             "Bildirim alanında sürekli duran sessiz kart (sıradaki vakit; son 1 saatte sıradaki ilaç) uygulamanın kapatılmasını önler. Xiaomi, Oppo, Huawei gibi telefonlarda \"Otomatik başlatma\"yı da aç."
         ), "Prayer times and Ramadan", listOf(
-            "Tap the \"Prayer\" tab at the bottom, turn on \"Prayer settings\" and allow location (or type a city/district).",
+            "Tap the \"Prayer\" tab at the bottom, turn on \"Remind me of prayer times\" and allow location (or type a city/district).",
             "Times come from the official Diyanet timetable; offline they are calculated on the phone with the Diyanet method.",
             "Location updates every 6 hours. To update while the app is closed, tap \"Update in background too\".",
-            "Reminders: which prayers, on time and/or 15–30 min before, alarm sound and duration. Use \"File\" to pick your own adhan recording.",
+            "The Fajr alarm rings at adhan time: 60 minutes before sunrise, per the Hanafi school. In Settings > Prayer you can set 30–90 minutes or choose \"At imsak\". Adhan time can differ by city; in Ramadan the alarm moves to imsak by itself.",
+            "Settings > Prayer: which prayers, an extra reminder 15–30 min before, alarm sound and duration. Use \"Pick an adhan recording\" for your own file.",
             "During Ramadan, suhoor (30–90 min before), imsak and iftar reminders start automatically.",
-            "All items in \"Alarm reliability\" should be ✅; try \"Test alarm\" on the lock screen.",
+            "All items in Settings > Alerts should be ✅; use \"Try the alarm\" on the lock screen.",
             "The silent card that stays in the notification area (next prayer; the next medicine in the last hour) keeps the app from being closed. On Xiaomi, Oppo, Huawei etc. also turn on \"Autostart\"."
         )),
         GuideItem("🛒", "Stok, reçete ve eczane", listOf(
@@ -241,12 +256,12 @@ object Guide {
         )),
         GuideItem("🤖", "Fotoğraf ve yapay zekâ ile ilaç tanıma", listOf(
             "İlaçlar > İlaç ekle > \"Kutunun fotoğrafını çek\". Bulunan ilaçlar listelenir; doğru olana dokun, \"Günde kaç kez?\" ve \"Kaç gün?\" sorularını cevapla, \"Evet, ekle\"ye bas (dokunmazsan sabah-akşam, sürekli olarak eklenir).",
-            "Telefonunda Gemini Nano varsa tanıma internetsiz, telefonda yapılır (Ben > Asistan ve yapay zekâ).",
+            "Telefonunda Gemini Nano varsa tanıma internetsiz, telefonda yapılır (Ayarlar > Yardım > Gelişmiş).",
             "TİTCK listesinde bulunmayan ilaçta \"Uluslararası kaynakta ara\" ile etken madde ve sınıf bulunur.",
             "Sonucu her zaman kutuyla karşılaştır."
         ), "Recognising medicines with photo and AI", listOf(
             "Medicines > Add medicine > \"Take a photo of the box\". Tap the right medicine, answer \"How many times a day?\" and \"For how many days?\", then \"Yes, add\" (default: morning and evening, ongoing).",
-            "If your phone has Gemini Nano, recognition runs offline on the phone (Me > Assistant and AI).",
+            "If your phone has Gemini Nano, recognition runs offline on the phone (Settings > Help > Advanced).",
             "For medicines not in the Turkish list, \"Search international source\" finds the ingredient and class.",
             "Always compare the result with the box."
         )),
@@ -260,20 +275,20 @@ object Guide {
             "Warnings are informational; talk to your doctor or pharmacist before stopping a medicine."
         )),
         GuideItem("🩺", "Sağlık taramaları (erkek)", listOf(
-            "Erkek kullanıcıda Ben > Sağlık kayıtları > Sağlık taramaları bölümüne doğum yılını gir.",
+            "Erkek kullanıcıda Ayarlar > Sağlık > Sağlık taramaları bölümüne doğum yılını gir.",
             "Yaşına uygun taramalar (tansiyon, kolesterol, şeker, kolon, PSA) listelenir.",
             "Yaptırınca \"Yaptırdım\" ile tarihini işaretle; zamanı gelince hatırlatılır."
         ), "Health screenings (men)", listOf(
-            "For male users, enter your birth year in Me > Health records > Health screenings.",
+            "For male users, enter your birth year in Settings > Health > Health screenings.",
             "Age-appropriate screenings (blood pressure, cholesterol, sugar, colon, PSA) are listed.",
             "Mark the date with \"Done\"; you're reminded when it's due again."
         )),
         GuideItem("📄", "Doktor raporu ve QR", listOf(
-            "Ben > Yedek ve rapor > Doktor raporu: son 3, 6 veya 12 ayı PDF olarak paylaş.",
+            "Ayarlar > Sağlık > Doktor raporu: son 3, 6 veya 12 ayı PDF olarak paylaş.",
             "\"QR ile doktora göster\" ile hekim telefon kamerasıyla özetini okur; internet gerekmez.",
             "Rapor döngü, ilaçlar, etkileşimler, örüntüler ve tahlilleri içerir."
         ), "Doctor report and QR", listOf(
-            "Me > Backup and report > Doctor report: share the last 3, 6 or 12 months as a PDF.",
+            "Settings > Health > Doctor report: share the last 3, 6 or 12 months as a PDF.",
             "With \"Show doctor via QR\" your doctor reads the summary with a phone camera; no internet needed.",
             "The report includes cycle, medicines, interactions, patterns and lab results."
         ))
