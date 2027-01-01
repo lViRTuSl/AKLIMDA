@@ -1,0 +1,41 @@
+t proc
+01-05 06:39:27.121   517   548 W ActivityManager: Slow operation: 128ms so far, now at startProcess: returned from zygote!
+01-05 06:39:27.121   517   548 W ActivityManager: Slow operation: 129ms so far, now at startProcess: done updating battery stats
+01-05 06:39:27.121   517   548 W ActivityManager: Slow operation: 129ms so far, now at startProcess: building log message
+01-05 06:39:27.121   517   548 W ActivityManager: Slow operation: 129ms so far, now at startProcess: starting to update pids map
+01-05 06:39:27.121   517   548 W ActivityManager: Slow operation: 129ms so far, now at startProcess: done updating pids map
+01-05 06:39:27.490   517  2629 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+01-05 06:39:27.490   517  2629 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@186f298
+01-05 06:39:30.411   517   548 W ActivityManager: Slow operation: 62ms so far, now at startProcess: done updating battery stats
+01-05 06:39:30.411   517   548 W ActivityManager: Slow operation: 62ms so far, now at startProcess: building log message
+01-05 06:39:30.411   517   548 W ActivityManager: Slow operation: 62ms so far, now at startProcess: starting to update pids map
+01-05 06:39:30.412   517   548 W ActivityManager: Slow operation: 62ms so far, now at startProcess: done updating pids map
+01-05 06:39:33.219   517   704 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-05 06:39:33.280   517   533 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+--------- beginning of main
+01-05 06:39:33.882   517  2561 E ActivityManager: Sending non-protected broadcast com.android.settings.battery.action.PERIODIC_JOB_RECHECK from system 879:com.android.settings/1000 pkg com.android.settings
+01-05 06:39:33.882   517  2561 E ActivityManager: java.lang.Throwable
+01-05 06:39:33.882   517  2561 E ActivityManager: 	at com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:14306)
+01-05 06:39:33.882   517  2561 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLockedTraced(ActivityManagerService.java:15131)
+01-05 06:39:33.882   517  2561 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:14370)
+01-05 06:39:33.882   517  2561 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:15336)
+01-05 06:39:33.882   517  2561 E ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2653)
+01-05 06:39:33.882   517  2561 E ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+01-05 06:39:33.882   517  2561 E ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+01-05 06:39:33.882   517  2561 E ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+01-06 06:38:15.452   517  2700 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-06 06:38:15.787   517  1541 W ActivityManager: Receiver with filter android.content.IntentFilter@f3434f0 already registered for pid 4535, callerPackage is com.google.android.googlequicksearchbox
+01-06 06:38:16.118   517   606 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+01-06 06:38:16.131   517  2594 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-06 06:38:16.177   517  2594 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-06 06:38:16.233   517  1621 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-06 06:38:16.284   517  1621 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-06 06:38:16.359   517  2595 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-06 06:38:16.671   517   532 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-06 06:38:55.054   517   548 W ActivityManager: Slow operation: 121ms so far, now at startProcess: returned from zygote!
+01-06 06:38:55.054   517   548 W ActivityManager: Slow operation: 121ms so far, now at startProcess: done updating battery stats
+01-06 06:38:55.054   517   548 W ActivityManager: Slow operation: 121ms so far, now at startProcess: building log message
+01-06 06:38:55.054   517   548 W ActivityManager: Slow operation: 121ms so far, now at startProcess: starting to update pids map
+01-06 06:38:55.054   517   548 W ActivityManager: Slow operation: 121ms so far, now at startProcess: done updating pids map
+01-06 06:39:00.101   517   704 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.prayer.PrayerAlarmService
+01-06 06:39:00.260   517   867 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService

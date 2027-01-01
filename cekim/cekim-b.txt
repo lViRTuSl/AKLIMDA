@@ -1,0 +1,19 @@
+Performing Streamed Install
+Success
+
+ayar: ezan {'A300006': '2027-01-02 03:39:00', 'A300106': '2027-01-03 03:39:00'}
+ayar: imsak {'A300000': '2027-01-02 03:07:00', 'A300100': '2027-01-03 03:07:00', 'A300106': '?', 'A300006': '?'}
+GECTI | imsak secilince 06:07 | 02 06:07:11 | once=False caliyor=True ses=1 | {'A300000': '2027-01-02 03:07:00', 'A300100': '2027-01-03 03:07:00', 'A300106': '?', 'A300006': '?'}
+ayar: yeniden ezan {'A300006': '?', 'A300106': '?', 'A300100': '?'}
+Unable to go deep idle; stopped at INACTIVE
+doze: ACTIVE
+GECTI | uyku modu (Doze) | 03 06:39:15 1
+yeniden basladi, uygulama acilmadi: {}
+GECTI | yeniden baslatma sonrasi | 04 06:39:11 | once=False caliyor=True ses=2 | {}
+Pin set to '1234'
+kilitli acilis: State: RUNNING_LOCKED | ana surec: '' | {'K0': '2027-01-04 09:31:00', 'K1': '2027-01-04 11:52:00', 'K2': '2027-01-04 14:13:00', 'K3': '2027-01-04 15:39:00', 'K4': '2027-01-05 03:39:00', 'K5': '2027-01-05 09:31:00', 'K6': '2027-01-05 11:52:00', 'K7': '2027-01-05 14:14:00', 'K8': '2027-01-05 15:40:00'}
+GECTI | kilitli PIN girilmeden | 05 06:39:11 | once=False caliyor=True ses=1 | {}
+kilit acildi: State: RUNNING_UNLOCKED 05 06:39:40 {'A300106': '2027-01-06 03:39:00'}
+GECTI | kilit acilinca ayni alarm tekrar calmiyor | kilit alarmlari: ['K8', 'K7', 'K6', 'K5']
+GECTI | kilit acildiktan sonra ertesi gun | 06 06:39:11 | once=False caliyor=True ses=1 | {'A300006': '2027-01-06 03:39:00', 'A300106': '2027-01-07 03:39:00'}
+
