@@ -22,12 +22,14 @@ object PrayerNotify {
     /** Ekran adı: Sabah alarmı ezan saatindeyse "Sabah ezanı", değilse vakit adı. */
     fun label(i: Int, split: Boolean) = if (i == 0 && split) t("Sabah ezanı") else name(PrayerCalc.keys[i]).substringBefore(" (")
 
-    @SuppressLint("MissingPermission")
-    fun show(ctx: Context, id: Int, s: Settings, key: String, type: String, time: String, late: Boolean = false) {
+    /** Bu hatırlatma alarm sesiyle mi çalar? (test hariç) */
+    fun rings(s: Settings, key: String, type: String) = s.prayerAlarm && type != "pre" && type != "iftarPre" && type != "ezanPre" && key != "gunes"
+
+    fun texts(ctx: Context, s: Settings, key: String, type: String, time: String, date: java.time.LocalDate = java.time.LocalDate.now()): Pair<String, String> {
         val place = PrayerRepo.loc(ctx)?.place ?: ""
-        val imsak = if (type == "ezan" || type == "ezanPre") runCatching { PrayerRepo.day(ctx, java.time.LocalDate.now(), s.hijriAdj)?.imsak }.getOrNull() else null
+        val imsak = if (type == "ezan" || type == "ezanPre") runCatching { PrayerRepo.day(ctx, date, s.hijriAdj)?.imsak }.getOrNull() else null
         val ezanText = tf("Ezan {0}", time) + (imsak?.let { " · " + tf("İmsak {0}", it) } ?: "") + " · $place"
-        val (title, text) = when (type) {
+        return when (type) {
             "ezan" -> "🕌 " + t("Sabah ezanı vakti") to ezanText
             "ezanPre" -> "🕌 " + tf("Sabah ezanına {0} dk", s.prayerBefore) to ezanText
             "pre" -> "🕌 " + tf("{0} vaktine {1} dk", name(key), s.prayerBefore) to "$time · $place"
@@ -39,7 +41,12 @@ object PrayerNotify {
             else -> if (key == "gunes") "🌅 " + t("Güneş doğuyor") to tf("Sabah namazının vakti çıkıyor · {0}", time)
                     else "🕌 " + tf("{0} vakti", name(key)) to "$time · $place"
         }
-        val alarm = (s.prayerAlarm || type == "test") && type != "pre" && type != "iftarPre" && type != "ezanPre" && key != "gunes" && !late
+    }
+
+    @SuppressLint("MissingPermission")
+    fun show(ctx: Context, id: Int, s: Settings, key: String, type: String, time: String, late: Boolean = false) {
+        val (title, text) = texts(ctx, s, key, type, time)
+        val alarm = (type == "test" || rings(s, key, type)) && !late
         // Asıl yol: alarm servisi (kanal ayarından bağımsız ses + tam ekran). Başlatılamazsa bildirim alarmına düş.
         if (alarm && PrayerAlarmService.start(ctx, title, text, s.prayerSound, s.prayerAlarmMin, s.prayerForceVol)) {
             val rec = NotificationCompat.Builder(ctx, Notifier.CH_PRAYER_INFO).setSmallIcon(R.drawable.ic_stat)

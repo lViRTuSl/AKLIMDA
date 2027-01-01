@@ -140,6 +140,12 @@
         <activity android:name=".prayer.PrayerAlarmActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true"
             android:excludeFromRecents="true" android:launchMode="singleTop" android:taskAffinity="com.virtus.remens.prayer" />
         <receiver android:name=".notify.ActionReceiver" android:exported="false" />
+        <!-- Yeniden başlatmadan sonra ekran kilidi açılmadan namaz alarmı -->
+        <receiver android:name=".prayer.LockedBootReceiver" android:exported="true" android:directBootAware="true" android:process=":kilit">
+            <intent-filter><action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" /></intent-filter>
+        </receiver>
+        <receiver android:name=".prayer.LockedAlarmReceiver" android:exported="false" android:directBootAware="true" android:process=":kilit" />
+        <service android:name=".prayer.LockedAlarmService" android:exported="false" android:directBootAware="true" android:process=":kilit" android:foregroundServiceType="mediaPlayback" />
         <receiver android:name=".notify.BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

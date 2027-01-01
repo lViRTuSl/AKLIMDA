@@ -22,6 +22,8 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         val code = intent.getIntExtra("code", 0)
         val pid = intent.getStringExtra("pid") ?: Repo.activeId
+        // Aynı alarm (telafisi dahil) yalnız bir kez çalar
+        intent.getStringExtra("due")?.let { if (!Scheduler.claim(ctx, it)) return }
         val d = Repo.dataOf(pid)
         val s = d.settings
         val today = LocalDate.now()

@@ -8,6 +8,8 @@ import com.virtus.remens.notify.Scheduler
 class RemensApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        // ":kilit" süreci ekran kilidi açılmadan çalışır; şifreli veriye dokunmaz (LockedAlarm)
+        if (runCatching { java.io.File("/proc/self/cmdline").readText().trim('\u0000', ' ').endsWith(":kilit") }.getOrDefault(false)) return
         Repo.init(this)
         Notifier.createChannels(this)
         com.virtus.remens.notify.StatusService.ensure(this)
