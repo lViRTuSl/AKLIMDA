@@ -5,6 +5,8 @@ def shot(n): subprocess.run(f'adb exec-out screencap -p > cekim/{n}.png',shell=T
 def dump():
     for _ in range(3):
         sh("uiautomator dump /sdcard/u.xml"); x=sh('cat /sdcard/u.xml')
+        if 'text="Wait"' in x:
+            m=re.search(r'text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x); sh(f'input tap {m[1]} {int(m[2])+20}'); time.sleep(1); continue
         if '<hierarchy' in x: return x
         time.sleep(1)
     return ''
@@ -17,6 +19,7 @@ def seed(**k):
     sh('am start -W -n %s/.SeedActivity %s'%(P,' '.join(('--ei' if isinstance(v,int) else '--es')+f' {a} {v}' for a,v in k.items()))); time.sleep(5)
 print(sh('adb root')); time.sleep(4); sh('adb wait-for-device')
 sh('setprop persist.sys.timezone Europe/Istanbul'); sh('settings put global auto_time 0'); sh('settings put system screen_off_timeout 1800000')
+sh('settings put global hide_error_dialogs 1'); sh('am force-stop com.google.android.apps.nexuslauncher'); time.sleep(20)
 print(sh('adb install -r app/build/outputs/apk/debug/app-debug.apk'))
 seed(g='male'); shot('00-izinsiz')
 for g in ['POST_NOTIFICATIONS','ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION']: sh(f'pm grant {P} android.permission.{g}')
@@ -27,7 +30,7 @@ for i,t in enumerate(['Namaz','Sağlık','Bildirim','Kişisel','Güvenlik','Yard
     for j in range(7 if t in('Namaz','Sağlık') else 2): down(); shot(f'1{i}-erkek-{t}-{j+1}')
 tap('Namaz',last=True); shot('20-namaz-ekrani'); down(); shot('21-namaz-ekrani')
 tap('Bugün'); shot('22-bugun')
-al=sh('dumpsys alarm'); i=[l for l in al.splitlines() if 'remens' in l or 'origWhen' in l]; open('cekim/alarm.txt','w').write('\n'.join(i[:400]))
+al=sh('dumpsys alarm'); L=al.splitlines(); open('cekim/alarm.txt','w').write('\n'.join(l for k,l in enumerate(L) if 'remens.ALARM' in l or (k and 'remens.ALARM' in L[k-1]) or 'Alarm clock' in l)[:20000])
 seed(g='female'); tap('Döngü'); shot('30-kadin-dongu')
 for j in range(3): down(); shot(f'30-kadin-dongu-{j+1}')
 tap('Kişisel'); shot('31-kadin-kisisel')
