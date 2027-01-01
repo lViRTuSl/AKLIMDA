@@ -147,7 +147,7 @@ fun Onboarding() {
                     }
                     if (male == false) SwitchRow(t("Regl / döngü takibi"), cyc, t("Kapalıyken regl ve döngüyle ilgili her şey gizlenir")) { cyc = it; if (!it) { contra = Contra.NONE; goal = Goal.TRACK } }
                     Text(if (male == true) t("Erkek modunda regl takibi kapalı gelir; ilaç, takviye, su, egzersiz ve sağlık takibi açıktır. İstersen Ayarlar'dan döngü takibini açabilirsin.")
-                         else t("Kadın modunda regl, döngü, gebelik ve menopoz dahil tüm özellikler açıktır."), style = MaterialTheme.typography.bodySmall)
+                         else if (!cyc) "" else t("Kadın modunda regl, döngü, gebelik ve menopoz dahil tüm özellikler açıktır."), style = MaterialTheme.typography.bodySmall)
                 }
                 0 -> {
                     Text(t("AKLIMDA'ya hoş geldin"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
