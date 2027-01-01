@@ -1,7 +1,7 @@
 {
-  "versionCode": 20,
-  "versionName": "4.4.0",
+  "versionCode": 21,
+  "versionName": "4.5.0",
   "apk": "AKLIMDA.apk",
-  "notes": "Sıradaki ilaç dozu artık saatlerce önceden değil, yalnız 1 saat kala ve sessizce bildirim alanında yazar. Ben > Hatırlatmalar > Sıradaki ilaç dozu: bildirim alanını ve sesli bildirimi (doz saatinde, 1 saat önce, kapalı) ayrı ayrı ayarlayabilirsin.",
-  "notesEn": "The next medicine dose now appears silently in the notification area only 1 hour before, not hours ahead. Me > Reminders > Next medicine dose: set the notification area and the sound (at dose time, 1 hour before, off) separately."
+  "notes": "Sabah alarmı artık imsakta değil, ezan saatinde çalar (Hanefi mezhebine göre: güneş doğmadan 60 dakika önce). İmsakta çalsın istersen: Ayarlar > Namaz. Namaz alarmı daha sağlam: telefon yeniden başlayıp ekran kilidi açılmadan da çalar, kaçan alarm 30 dakika içinde telafi edilir. Ayarlar da baştan düzenlendi: tek sayfa, büyük sekmeler, büyük düğmeler. Regl ayarları ayrı sekmede; kullanmayan görmez.",
+  "notesEn": "The Fajr alarm now rings at adhan time instead of imsak (Hanafi school: 60 minutes before sunrise). Prefer imsak? Settings > Prayer. The prayer alarm is sturdier: it rings after a restart even before the screen is unlocked, and a missed alarm is made up within 30 minutes. Settings are redesigned too: one page, large tabs, large buttons. Period settings have their own tab, hidden if you don't use them."
 }
