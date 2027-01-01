@@ -14,6 +14,7 @@ object En {
         p6(this)
     }
     private fun pSettings(m: HashMap<String, String>) {
+        m["Açtıkların günlük kayıt ekranında çıkar."] = "What you turn on appears on the daily log screen."
         m["Bu telefonu kullananlar"] = "People using this phone"
         m["Namaz vakitlerini hatırlat"] = "Remind me of prayer times"
         m["Bu şehri kullan"] = "Use this city"

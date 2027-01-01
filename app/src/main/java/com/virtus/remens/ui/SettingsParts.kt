@@ -148,8 +148,8 @@ fun SettingsTabs(top: List<SetTab>, bottom: List<SetTab>, current: String, onPic
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(tab.icon, fontSize = iconSize)
-                            Text(tab.label, fontSize = labelSize, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, color = if (sel) cs.onPrimary else cs.onSurface)
+                            Text(tab.icon, fontSize = iconSize, lineHeight = iconSize * 1.3f)
+                            Text(tab.label, fontSize = labelSize, lineHeight = labelSize * 1.4f, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, color = if (sel) cs.onPrimary else cs.onSurface)
                         }
                         if (tab.alert) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(20.dp).clip(CircleShape).background(cs.error), contentAlignment = Alignment.Center) {
                             Text("!", fontSize = labelSize, fontWeight = FontWeight.Bold, color = cs.onError)

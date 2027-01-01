@@ -250,15 +250,15 @@ private fun HealthTab(data: AppData, nav: Nav, onQr: () -> Unit) {
         if (s.has(Module.SLEEP)) Remind(s, RType.SLEEP, t("Yatış saatini hatırlat"))
     }
     Section("👩‍⚕️ " + t("Doktor ve kontroller")) {
-        Track(s, Module.APPOINTMENTS)
         Remind(s, RType.APPOINTMENT, t("Randevularımı hatırlat"))
-        Track(s, Module.LABS)
         Remind(s, RType.SCREENING, if (s.gender == "male") t("Sağlık taramalarını hatırlat") else RType.SCREENING.label)
         DateButton(if (s.gender == "male") t("Son genel sağlık kontrolü") else t("Son jinekolog kontrolü"), s.lastGyneco.toDate(), max = LocalDate.now()) { d -> Actions.settings { it.copy(lastGyneco = d.toString()) } }
         Remind(s, RType.RED_FLAG, t("Önemli sağlık uyarıları"), t("Kayıtlarında normal olmayan bir durum görülürse"))
     }
     Section("📝 " + t("Günlük kayıt")) {
-        listOf(Module.VITALS, Module.WEIGHT, Module.MIND, Module.SKIN).forEach { Track(s, it) }
+        // Randevu, tahlil ve ruh sağlığı modüllerinin uygulamada etkisi yok; anahtarları gösterilmez, kayıtlı değerleri durur
+        Hint(t("Açtıkların günlük kayıt ekranında çıkar."))
+        listOf(Module.VITALS, Module.WEIGHT, Module.SKIN).forEach { Track(s, it) }
         Remind(s, RType.DAILY_LOG, t("Her gün kayıt tutmayı hatırlat"))
         if (s.on(RType.DAILY_LOG)) TimeButton(t("Günlük kayıt saati"), s.dailyLogTime) { v -> Actions.settings { it.copy(dailyLogTime = v) } }
         Remind(s, RType.SUMMARY, sub = t("Her pazar akşamı"))

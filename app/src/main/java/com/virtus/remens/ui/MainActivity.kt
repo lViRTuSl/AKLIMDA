@@ -245,11 +245,13 @@ fun AppRoot(data: AppData, initialTab: Int) {
                         Triple(2, t("İlaçlar"), Icons.Default.Medication), Triple(5, t("Namaz"), Icons.Default.Mosque),
                         Triple(3, t("Analiz"), Icons.Default.BarChart), Triple(4, t("Ayarlar"), Icons.Default.Settings)
                     )
+                    // Telefonun yazısı büyütülünce menü adları kesilmesin
+                    val navSize = with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.ui.unit.Dp(14f * minOf(fontScale, 1.1f)).toSp() }
                     items.forEach { (i, label, icon) ->
                         // Döngü takibi kapalıyken Takvim sekmesi gizlenir
                         if (i == 1 && !data.settings.cycleOn) return@forEach
                         NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = { Icon(icon, label) },
-                            label = { Text(label, maxLines = 1, style = MaterialTheme.typography.labelMedium) })
+                            label = { Text(label, maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelMedium, fontSize = navSize) })
                     }
                 }
             },
