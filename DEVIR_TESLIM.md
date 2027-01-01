@@ -1,6 +1,6 @@
 # AKLIMDA: devir teslim belgesi
 
-Son güncelleme: 2026-12-30 · Yayındaki sürüm: **4.4.0** (`versionCode` 20, 30 Aralık 2026) · Depo: `lViRTuSl/AKLIMDA` (herkese açık) · Paket: `com.virtus.remens` · Eski adlar: ReMeNS, ReMaNS
+Son güncelleme: 2027-01-01 · Yayındaki sürüm: **4.4.0** (`versionCode` 20, 30 Aralık 2026) · Yayın bekleyen: **4.5.0** (`versionCode` 21) · Depo: `lViRTuSl/AKLIMDA` (herkese açık) · Paket: `com.virtus.remens` · Eski adlar: ReMeNS, ReMaNS
 
 Bu belge projeyi hiç bilmeyen birinin ya da bir yapay zekânın kaldığı yerden devam edebilmesi içindir. Yapay zekâ kuralları `AGENTS.md`, sürüm sürüm ayrıntılı özellik listesi `README.md` dosyasındadır. Doğrulanmayan şeyler açıkça işaretlidir.
 
@@ -18,7 +18,7 @@ Uygulama tıbbi cihaz değildir, doğum kontrol yöntemi olarak sunulmaz. Etkile
 
 ## 2. Şu anki durum
 
-- `main` = yayındaki 4.4.0. Yayınlanmamış iş yok.
+- Yayında 4.4.0 var. 4.5.0 (sabah alarmı ezan saatinde, sekmeli ayarlar) `claude/4.5-ezan-ve-sade-ayarlar` dalında hazır; sahibi onaylayınca `main`'e alınıp yayınlanır.
 - GitHub "Releases" kullanılmaz: APK `release/AKLIMDA.apk`, sürüm bilgisi `release/update.json` içindedir.
 - TİTCK ilaç listesi (~23.200 satır) her pazartesi kendiliğinden güncellenir; son güncelleme 28 Aralık 2026.
 - Sürümler GitHub'da imzalanıp yayınlanır (bölüm 6); imza anahtarı `IMZA_PAKETI` gizli değerindedir.
@@ -33,7 +33,7 @@ app/src/main/java/com/virtus/remens/
   notify/     Scheduler (tam zamanlı alarmlar), Notifier, Receivers, StatusService (kalıcı durum bildirimi)
   prayer/     PrayerRepo (Diyanet tablosu), PrayerCalc (cihazda hesap), PrayerPlan, PrayerAlarm, PrayerNotify
   scan/       barkod/karekod, OCR, çevrim içi arama, RxNorm     ai/ Gemini Nano     assistant/ asistan
-  ui/         Bugün, Takvim, Günlük kayıt, İlaçlar, Namaz, Analiz, Ben, ilk kurulum, tema
+  ui/         Bugün, Takvim, Günlük kayıt, İlaçlar, Namaz, Analiz, Ayarlar (SettingsScreen; büyük parçalar SettingsParts), ilk kurulum, tema
   widget/ report/ (PDF) health/ (Health Connect) importer/ (Clue, Flo) edu/ (bilgi, kılavuz) wear/ (saat köprüsü)
 app/src/test/ EngineTest, PrayerTest, RealListTest
 data/ilac_listesi.tsv        TİTCK listesinin yedek kopyası (barkod, ad, etkin madde, firma, ATC)
@@ -55,7 +55,9 @@ Kotlin 2.3 + Jetpack Compose, compileSdk 36, targetSdk 35, minSdk 26, JDK 17.
 - **İlaç bulma sırası:** TİTCK listesi → cihazdaki Gemini Nano → bulut Gemini (kullanıcının kendi anahtarıyla) → yerel liste; TİTCK'da olmayanlar için ABD RxNorm/RxClass. Gemini Nano Google kuralı gereği yalnız uygulama öndeyken çalışır; arka plan işleri kuyruğa alınır. `robots.txt` ile yasaklayan ilaç siteleri taranmaz.
 - **TİTCK listesi:** uygulama 30 günde bir kendisi indirir, ulaşamazsa depodaki TSV'yi okur.
 - **Namaz vakti:** Diyanet'in resmî tablosu (ezanvakti.emushaf.net), internet yoksa cihazda Diyanet yöntemiyle hesap (İstanbul tablosuyla ±1 dk). Konum 6 saatte bir ya da elle.
-- **Kadın/erkek kurulumu:** erkekte döngü kapalı (ayarlardan açılır); ad ve simge `activity-alias` ile değişir.
+- **Sabah alarmı (4.5):** `fajrMode` "ezan" (varsayılan) ya da "imsak", `fajrLead` 60 (30-90 dk). Saati yalnız `PrayerPlan.fajrAt` hesaplar: güneş − `fajrLead`, imsaktan önceye düşerse imsak, Ramazan'da hep imsak. Ekran, bildirim, durum kartı ve sayaç `PrayerPlan.times` / `nextOf` üzerinden aynı saati kullanır; `PrayerDay.times[0]` her zaman imsaktır. Ezan saatindeki alarmın türü "ezan", ön hatırlatması "ezanPre". Kayıtlı ayarda alan yoksa varsayılan gelir, yani güncelleyenlerde de ezan saati açıktır.
+- **Ayarlar sayfası (4.5):** `SettingsScreen` sekmeleri: ilac, namaz, saglik, dongu (yalnız `cycleOn`), bildirim, kisisel, guvenlik, yardim. Başka ekrandan `nav.settings("namaz")` ile açılır. `LocalBig` açıkken `Section`, `SwitchRow`, `SingleChips`, `Stepper`, `DateButton`, `TimeButton` büyük çizilir; öteki ekranlarda eski görünüm sürer. **Yeni ayar eklerken konusunun sekmesine koy, az kullanılacaksa "Gelişmiş"e; döngüyle ilgiliyse yalnız Döngü sekmesine.**
+- **Kadın/erkek kurulumu:** erkekte döngü kapalı (Kişisel > Gelişmiş'ten açılır), kadında ilk kurulumda sorulur; ad ve simge `activity-alias` ile değişir.
 - **Dil:** Türkçe metin anahtardır; `L.t("...")` İngilizcede `data/En.kt` sözlüğünden çevirir. **Yeni metin eklerken `En.kt`ye karşılığını da ekle.**
 - **Güncelleme:** `raw.githubusercontent.com/.../main/release/update.json` okunur; `versionCode` büyükse APK indirilir ve kurulum ekranı açılır. Yani `main`'deki `release/` klasörü canlı yayındır: oraya yazılan her şey telefonlara gider.
 
@@ -93,7 +95,9 @@ Yeni anahtar üretilirse hiçbir kurulu uygulama güncellenemez.
 - Yaşlılar da kullanacak: okunaklı, büyük yazılı, sade ekranlar; ekranda ne yapılacağı tek cümleyle yazmalı.
 - İlaç ekleme tek adım: fotoğraf/OCR, barkod ve karekod birleşik. Elle girişte yalnız ad, doz ve kaç gün.
 - Görünüm canlı renkli ve modern, 5 tema (biri koyu ve ciddi).
-- Namaz ayrı sekme; gebelik ve menopoz modu ayarların en üstünde.
+- Namaz ayrı sekme.
+- Sabah alarmı varsayılan olarak ezan saatinde, "Hanefi mezhebine göre" notuyla; imsak seçeneği durur (1 Ocak 2027).
+- Ayarlar 65 yaş üstü, bilişim okuryazarlığı düşük kişi için: tüm ayar ve hatırlatmalar tek sayfada, sekmelerle; ilgili ayarlar bir arada; büyük düğmeler. Regl ayarları erkeklere ve döngü takibi kullanmayanlara görünmez (1 Ocak 2027). Eski "gebelik ve menopoz modu ayarların en üstünde" kararının yerine geçer: mod seçimi artık Döngü sekmesinde.
 - Wear OS sürümü durduruldu. Çift modu ve aile ilaç dolabı şimdilik gereksiz görüldü.
 - Erkek sağlık taramaları, fotoğraflı yedek ve ATC etkileşim denetimi istendi ve yapıldı.
 
@@ -103,13 +107,14 @@ Yeni anahtar üretilirse hiçbir kurulu uygulama güncellenemez.
 - `Scheduler.collect` "şimdi + 30 sn" sonrasına bakar: doza 30 saniyeden az kala veri değişirse o dozun alarmı yarına kayar (eskiden beri var, 4.4'te dokunulmadı).
 - Kalıcı kart ön plan hizmetine ait olduğu için doz yokken de "Hatırlatmalar açık" yazısıyla durur; Android bu kartı gizlemeye izin vermez, "Bildirim alanında sürekli kal" kapatılırsa kalkar.
 - Etkileşim kuralları tam bir veritabanı değildir.
+- "Ezan, güneşten 1 saat önce" kuralı sahibinin getirdiği metne dayanır; Diyanet'in kendi sayfasından doğrulanamadı. Ezan saati ile göre değişir (ör. Bilecik 2026-27 kışında imsakta okutuyor), bu yüzden süre ayarlanabilir ve imsak seçeneği vardır.
 - Gemini Nano yalnız destekleyen telefonlarda çalışır; sahibi kendi telefonunda çalıştığını doğruladı.
 - Diyanet tablosu üçüncü taraf bir adresten okunur; adres kapanırsa cihaz içi hesap devreye girer.
 - APK depoda tutulduğu için her sürüm depo geçmişini ~3 MB büyütür.
 
 ## 10. Açık işler
 
-1. 4.4.0'ın gerçek telefonda denenmesi (bildirim alanı, 1 saat önce sesi, güncellemenin kurulması).
+1. 4.5.0'ın yayını (sahibinin onayı bekleniyor) ve gerçek telefonda denenmesi; 4.4.0'dan kalan denemeler (bildirim alanı, 1 saat önce sesi, güncellemenin kurulması).
 2. İstenirse Google Play hazırlığı.
 3. Etkileşim kurallarının uzman gözden geçirmesi.
 
@@ -117,6 +122,7 @@ Yeni anahtar üretilirse hiçbir kurulu uygulama güncellenemez.
 
 En yeni üstte. Her iş buraya tarihli olarak eklenir. (TİTCK listesinin haftalık otomatik güncellemesi yazılmaz.)
 
+- **2027-01-01 · 4.5.0 (yayınlanmadı)** Sahibinin isteği: sabah alarmı imsakta çalıyor ama ezan yaklaşık 40 dk sonra okunuyor; ezan saati seçeneği "Hanefi mezhebine göre" notuyla ve varsayılan açık eklensin. Ayrıca ayarlar karmaşık, düğmeler çirkin; hepsi sekmeli tek sayfada toplansın, regl ayarları ilgisiz kişilere görünmesin, 65 yaş üstü biri tek başına kullanabilsin. Yapıldı: bölüm 4'teki iki madde; alt menüde "Ben" adı "Ayarlar" oldu; Namaz ekranındaki ayar düğmeleri Ayarlar > Namaz'a taşındı (ekranda ziller, "Namaz ayarları" ve "Alarmı dene" kaldı); iki ayrı izin bölümü Bildirim sekmesinde birleşti; 3'lü mod kartı ile 7'li hedef listesi tek listede birleşti; ilk kurulumda kadın kullanıcıya döngü takibi anahtarı eklendi; erkek ve döngüsüz kullanıcıda kılavuzun gebelik, menopoz ve tahmin konuları da gizlendi. Randevu, tahlil ve ruh sağlığı modül anahtarlarının kodda hiçbir etkisi olmadığı görüldü, ayar sayfasında gösterilmiyor. Hiçbir ayar alanı silinmedi, kayıtlı değerler korunur. Deneme: @@DENEME@@ Gerçek telefonda denenmedi.
 - **2026-12-30 · Yayın düzeni** Sahibinin isteği: AKLIMDA anahtarı ötekilerle aynı biçimde Drive'da saklansın. `yayin.yml`, `tools/imzala.sh` ve `tools/surum_notu.json` eklendi. İlk çalıştırma gizli değer henüz eklenmediği için imzada durdu; ikincisi 4.4.0'ı yayınladı (`3040301`). İmza 4.3.0 ile aynı: iş akışında karşılaştırıldı.
 - **2026-12-30 · 4.4.0** Sahibinin isteği: sıradaki doz saatlerce önceden bildirimde durmasın; yalnız 1 saat kala bildirim alanında sessizce yazsın; sesli bildirim ayrı ayarlansın (1 saat önce / doz saatinde / kapalı). Yapıldı: `MedEngine.upcoming`, `StatusService`, `Scheduler` (`K_MED_PRE`), `Receivers`, ayar ekranında "Sıradaki ilaç dozu" bölümü (ilaç erteleme ve tam ekran seçeneği de buraya alındı, eski "İlaç ve takviye hatırlatmaları" anahtarının yerini "Sesli bildirim" aldı), kılavuz ve İngilizce metinler. Varsayılanlar: kart açık, ses doz saatinde; mevcut kullanıcıların sesi değişmez. "1 saat önce" bildiriminin kimliği doz bildiriminden ayrıdır ki önceki işaretsiz dozun bildirimini silmesin. Sahibinin onayıyla aynı gün yayınlandı. Deneme: birim testi (1 saat sınırı, aynı saatte iki ilaç, işaretlenen doz, gece yarısı) ve GitHub derlemesi. Gerçek telefonda denenmedi.
 - **2026-12-30** Devir belgesi, `AGENTS.md` ve `CLAUDE.md` eklendi. Kod değişmedi, sürüm çıkmadı.

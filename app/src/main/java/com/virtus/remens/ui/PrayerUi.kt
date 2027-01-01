@@ -231,16 +231,19 @@ fun TestAlarmButton() {
 @Composable
 private fun TimesRow(d: PrayerDay, s: com.virtus.remens.data.Settings, next: Int? = null, light: Boolean = false) {
     val times = PrayerPlan.times(s, d)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        PrayerCalc.keys.forEachIndexed { i, k ->
+    // Büyük yazı boyutunda altı saat yan yana sığmaz: iki sıraya böl
+    val perRow = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f) 3 else 6
+    PrayerCalc.keys.indices.chunked(perRow).forEach { row -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        row.forEach { i ->
+            val k = PrayerCalc.keys[i]
             val sel = i == next
             Column(Modifier.clip(RoundedCornerShape(12.dp)).background(if (sel) Color.White.copy(alpha = if (light) 0.28f else 0f) else Color.Transparent).padding(horizontal = 4.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(PrayerNotify.name(k).substringBefore(" ("), style = MaterialTheme.typography.labelSmall, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
-                Text(times[i].toString(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(times[i].toString(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             }
         }
-    }
+    } }
     if (PrayerPlan.fajrSplit(s, d)) Text(tf("Sabah: ezan saati {0} · İmsak {1}", times[0], d.imsak), style = MaterialTheme.typography.bodySmall)
 }
 

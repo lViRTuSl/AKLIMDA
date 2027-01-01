@@ -20,9 +20,14 @@ Sürümler GitHub'daki "Sürümü imzala ve yayınla" iş akışıyla imzalanır
 - `domain/CycleEngine` tahmin, ovulasyon (takvim, LH, bazal ateş 3-üzeri-6), semptom tahmini, anormallik uyarıları, kişisel kalıplar
 - `domain/MedEngine` doz planları (günlük, N saatte bir, haftalık, döngü günü, paket, N günde bir, gerektiğinde), stok, uyum, etkileşim ve güvenlik uyarıları
 - `notify/` tam zamanlı alarmlar, bildirim eylemleri (Aldım, Ertele, Atla, +su), açılışta yeniden kurulum, günlük ve haftalık akıllı kontroller
-- `ui/` Bugün, Takvim, Günlük kayıt, İlaçlar, Analiz, Ben (ayarlar, acil kart, randevular, tahliller, yedek, PDF rapor)
+- `ui/` Bugün, Takvim, Günlük kayıt, İlaçlar, Namaz, Analiz, Ayarlar (sekmeli tek sayfa: İlaç, Namaz, Sağlık, Döngü, Bildirim, Kişisel, Güvenlik, Yardım)
 - `widget/` ana ekran widget'ı, `report/` doktor için PDF raporu
 - `health/` Health Connect, `wear/` saat köprüsü, `scan/` barkod ve metin tanıma, `assistant/`, `importer/`, `edu/`
+
+## 4.5
+- **Sabah alarmı ezan saatinde:** Hanefi mezhebine göre güneş doğmadan 60 dk önce (30-90 dk ayarlanır), varsayılan açık; güncelleyenlerde de böyle gelir. İstenirse "İmsakta". Ramazan'da kendiliğinden imsakta; hiçbir zaman imsaktan önce çalmaz. "Vakitten önce" hatırlatması seçilen saate göre kayar. Namaz ekranı, bildirim ve durum kartı ezan saatini ve imsakı ayrı yazar.
+- **Ayarlar baştan düzenlendi** (alt menüde "Ben" yerine "Ayarlar"): tüm ayar ve hatırlatmalar tek sayfada, üstte hep görünen büyük sekmelerde. Düğmeler en az 56 dp, satırın tamamına dokunulur, sayılar büyük − / + ile değişir; az kullanılanlar "Gelişmiş" altında. İzin eksikse Bildirim sekmesinde kırmızı ünlem ve her sekmede "Düzeltmek için buraya dokun".
+- **Regl ayarları yalnız Döngü sekmesinde**, sekme yalnız döngü takibi açıkken görünür. Kadın kullanıcı döngü takibini ilk kurulumda ya da Ayarlar > Kişisel'den kapatabilir.
 
 ## 4.4
 - **Sıradaki doz artık saatlerce önceden görünmez:** bildirim alanında yalnız doza 1 saat kala, sessizce, saati ve ilaç adıyla yazar (aynı saattekiler birlikte). Doz işaretlenince ya da saatinden 1 saat sonra kaybolur. Namaz açıksa vakit kartına eklenir.
