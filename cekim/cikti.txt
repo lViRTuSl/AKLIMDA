@@ -1,0 +1,13 @@
+restarting adbd as root
+
+Performing Streamed Install
+Success
+
+saat: Sat Jan  2 06:05:31 +03 2027
+['type=RTC_WAKEUP origWhen=2027-01-03 03:39:00.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x3', 'type=RTC_WAKEUP origWhen=2027-01-03 09:30:00.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x3']
+06:07 imsakta çaldı mı: False Sat Jan  2 06:07:19 +03 2027
+saat: Sat Jan  2 06:37:11 +03 2027
+['type=RTC_WAKEUP origWhen=2027-01-03 03:39:00.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x3', 'type=RTC_WAKEUP origWhen=2027-01-03 09:30:00.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x3']
+06:38 çaldı mı: False Sat Jan  2 06:38:51 +03 2027
+06:39 ezan saatinde çaldı mı: True Sat Jan  2 06:39:11 +03 2027
+
