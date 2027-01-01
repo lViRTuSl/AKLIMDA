@@ -18,7 +18,7 @@ Uygulama tıbbi cihaz değildir, doğum kontrol yöntemi olarak sunulmaz. Etkile
 
 ## 2. Şu anki durum
 
-- Yayında 4.5.0 var (sabah alarmı ezan saatinde, sekmeli ayarlar, sağlamlaştırılmış alarm). Yayın bekleyen iş yok.
+- Yayında 4.5.0 var (sabah alarmı ezan saatinde, sekmeli ayarlar, sağlamlaştırılmış alarm). Yayın bekleyen iş yok. `gecici/*` dalları yalnız sanal telefon denemesi içindi ve `claude/4.5-ezan-ve-sade-ayarlar` `main`'e alındı; GitHub oturumu dal silmeye izin vermediği için duruyorlar, silinebilirler, `main`'e alınmazlar.
 - GitHub "Releases" kullanılmaz: APK `release/AKLIMDA.apk`, sürüm bilgisi `release/update.json` içindedir.
 - TİTCK ilaç listesi (~23.200 satır) her pazartesi kendiliğinden güncellenir; son güncelleme 28 Aralık 2026.
 - Sürümler GitHub'da imzalanıp yayınlanır (bölüm 6); imza anahtarı `IMZA_PAKETI` gizli değerindedir.
