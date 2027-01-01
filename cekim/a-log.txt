@@ -1,0 +1,35 @@
+ivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-04 06:38:38.746   521  2332 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-04 06:38:40.964   521   553 W ActivityManager: Slow operation: 992ms so far, now at startProcess: returned from zygote!
+01-04 06:38:40.964   521   553 W ActivityManager: Slow operation: 993ms so far, now at startProcess: done updating battery stats
+01-04 06:38:40.964   521   553 W ActivityManager: Slow operation: 993ms so far, now at startProcess: building log message
+01-04 06:38:40.964   521   553 W ActivityManager: Slow operation: 993ms so far, now at startProcess: starting to update pids map
+01-04 06:38:40.964   521   553 W ActivityManager: Slow operation: 993ms so far, now at startProcess: done updating pids map
+01-04 06:38:43.304   521  2377 W ActivityManager: stopServiceToken startId 1139 is last, but have 1 remaining args
+01-04 06:38:52.994   521  2340 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:12 in 1000ms for connection
+01-04 06:39:00.136   521  2345 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.prayer.PrayerAlarmService
+01-04 06:39:00.168   521   931 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-05 06:38:15.920   521  2353 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-05 06:39:00.163   521   537 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.prayer.PrayerAlarmService
+01-05 06:39:00.268   521   537 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-05 06:39:00.390   521   521 E ActivityManager: Cancel pending or running compactions as system is awake
+01-06 06:38:15.301   521  1682 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-06 06:38:16.142   521  2377 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-06 06:38:16.186   521  2340 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-06 06:38:16.227   521  2340 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-06 06:38:16.267   521  2340 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-06 06:38:16.308   521  2340 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-06 06:38:16.355   521  1682 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-06 06:39:00.101   521  2332 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.prayer.PrayerAlarmService
+01-06 06:39:00.163   521  1797 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-07 06:37:40.455   521  1675 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-07 06:37:42.038   521   919 W ActivityManager: Scheduling restart of crashed service com.virtus.remens/.notify.StatusService in 1000ms for start-requested
+01-07 06:37:42.041   521   543 W ActivityManager: setHasOverlayUi called on unknown pid: 5995
+01-07 06:38:40.546   521   931 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-07 06:39:00.111   521  1893 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.prayer.PrayerAlarmService
+01-07 06:39:00.150   521   912 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-08 06:37:00.321   521  2212 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-08 06:50:00.284   521  2328 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-08 06:50:05.291   521  2332 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.prayer.PrayerAlarmService
+01-08 06:50:05.340   521  2361 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
+01-08 06:50:15.633   521   912 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.virtus.remens/.notify.StatusService
