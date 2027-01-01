@@ -31,7 +31,7 @@ app/src/main/java/com/virtus/remens/
   data/       modeller, şifreli depo (Repo, Crypto), TİTCK listesi (DrugList), yerel ilaç bilgisi (MedDb), fotoğraf, güncelleyici, dil (L, En)
   domain/     CycleEngine (tahmin), MedEngine (doz planı, etkileşim), Modes (gebelik/menopoz), Patterns (örüntüler), Screening (taramalar), Voice (sesle kayıt), Actions
   notify/     Scheduler (tam zamanlı alarmlar), Notifier, Receivers, StatusService (kalıcı durum bildirimi)
-  prayer/     PrayerRepo (Diyanet tablosu), PrayerCalc (cihazda hesap), PrayerPlan, PrayerAlarm, PrayerNotify
+  prayer/     PrayerRepo (Diyanet tablosu), PrayerCalc (cihazda hesap), PrayerPlan, PrayerAlarm, PrayerNotify, Ringer (ses), LockedAlarm (kilitli açılış)
   scan/       barkod/karekod, OCR, çevrim içi arama, RxNorm     ai/ Gemini Nano     assistant/ asistan
   ui/         Bugün, Takvim, Günlük kayıt, İlaçlar, Namaz, Analiz, Ayarlar (SettingsScreen; büyük parçalar SettingsParts), ilk kurulum, tema
   widget/ report/ (PDF) health/ (Health Connect) importer/ (Clue, Flo) edu/ (bilgi, kılavuz) wear/ (saat köprüsü)
@@ -56,6 +56,8 @@ Kotlin 2.3 + Jetpack Compose, compileSdk 36, targetSdk 35, minSdk 26, JDK 17.
 - **TİTCK listesi:** uygulama 30 günde bir kendisi indirir, ulaşamazsa depodaki TSV'yi okur.
 - **Namaz vakti:** Diyanet'in resmî tablosu (ezanvakti.emushaf.net), internet yoksa cihazda Diyanet yöntemiyle hesap (İstanbul tablosuyla ±1 dk). Konum 6 saatte bir ya da elle.
 - **Sabah alarmı (4.5):** `fajrMode` "ezan" (varsayılan) ya da "imsak", `fajrLead` 60 (30-90 dk). Saati yalnız `PrayerPlan.fajrAt` hesaplar: güneş − `fajrLead`, imsaktan önceye düşerse imsak, Ramazan'da hep imsak. Ekran, bildirim, durum kartı ve sayaç `PrayerPlan.times` / `nextOf` üzerinden aynı saati kullanır; `PrayerDay.times[0]` her zaman imsaktır. Ezan saatindeki alarmın türü "ezan", ön hatırlatması "ezanPre". Kayıtlı ayarda alan yoksa varsayılan gelir, yani güncelleyenlerde de ezan saati açıktır.
+- **Alarm düşmesin (4.5):** `Scheduler` namaz ve ilaç alarmlarını "şimdi"den sonrası için kurar (eskiden +30 sn bakıyordu, vakte 30 sn kala yeniden kurulunca alarm yarına kayıyordu). Kurulan namaz ve ilaç alarmları `DueList` ile saklanır; saati geçip çalmamış olan 30 dk içinde hemen çalar. Her alarmın `due` anahtarı vardır, `Scheduler.claim` aynı alarmı iki kez çaldırmaz. Ses `Ringer` sınıfındadır; ses dosyası açılamazsa telefonun kendi tonu çalar.
+- **Ekran kilidi açılmadan alarm (4.5):** telefon yeniden başlayıp PIN girilmemişse şifreli veri okunamaz. `LockedAlarm` yaklaşan (bugün ve yarın) namaz alarmlarının yalnız saatini ve yazısını telefonun açılışta okunan alanına kopyalar; `:kilit` adlı ayrı süreç `LOCKED_BOOT_COMPLETED`'da bunları kurar. Kilit açılınca `Scheduler` onları kaldırıp asıllarını kurar. `RemensApp` bu süreçte Repo'yu başlatmaz: **kilitliyken Repo'ya dokunma, şifreli veri bozulur.** İlaç bilgisi gizlilik için kopyalanmaz; ilaç hatırlatması ekran kilidi bir kez açılınca başlar.
 - **Ayarlar sayfası (4.5):** `SettingsScreen` sekmeleri: ilac, namaz, saglik, dongu (yalnız `cycleOn`), bildirim, kisisel, guvenlik, yardim. Başka ekrandan `nav.settings("namaz")` ile açılır. `LocalBig` açıkken `Section`, `SwitchRow`, `SingleChips`, `Stepper`, `DateButton`, `TimeButton` büyük çizilir; öteki ekranlarda eski görünüm sürer. **Yeni ayar eklerken konusunun sekmesine koy, az kullanılacaksa "Gelişmiş"e; döngüyle ilgiliyse yalnız Döngü sekmesine.**
 - **Kadın/erkek kurulumu:** erkekte döngü kapalı (Kişisel > Gelişmiş'ten açılır), kadında ilk kurulumda sorulur; ad ve simge `activity-alias` ile değişir.
 - **Dil:** Türkçe metin anahtardır; `L.t("...")` İngilizcede `data/En.kt` sözlüğünden çevirir. **Yeni metin eklerken `En.kt`ye karşılığını da ekle.**
@@ -104,7 +106,7 @@ Yeni anahtar üretilirse hiçbir kurulu uygulama güncellenemez.
 ## 9. Bilinen sınırlar ve doğrulanmayanlar
 
 - Üreticilerin arka plan kısıtları (Xiaomi vb.) yazılımla tam aşılamaz; 4.3'ün gerçek Xiaomi telefondaki sonucu bu belgeye ulaşmadı.
-- `Scheduler.collect` "şimdi + 30 sn" sonrasına bakar: doza 30 saniyeden az kala veri değişirse o dozun alarmı yarına kayar (eskiden beri var, 4.4'te dokunulmadı).
+- Uygulamanın aşamadığı durumlar: telefon tamamen kapalı ya da şarjı bitmiş; telefon ayarlarından "Durmaya zorla" denmiş (uygulama bir kez açılana kadar); bildirim izni ya da kanalı kapatılmış; "Tamamen sessiz" Rahatsız Etmeyin modu; Xiaomi, Oppo, Huawei gibi üreticilerin ek kısıtları.
 - Kalıcı kart ön plan hizmetine ait olduğu için doz yokken de "Hatırlatmalar açık" yazısıyla durur; Android bu kartı gizlemeye izin vermez, "Bildirim alanında sürekli kal" kapatılırsa kalkar.
 - Etkileşim kuralları tam bir veritabanı değildir.
 - "Ezan, güneşten 1 saat önce" kuralı sahibinin getirdiği metne dayanır; Diyanet'in kendi sayfasından doğrulanamadı. Ezan saati ile göre değişir (ör. Bilecik 2026-27 kışında imsakta okutuyor), bu yüzden süre ayarlanabilir ve imsak seçeneği vardır.

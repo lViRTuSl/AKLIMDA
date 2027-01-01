@@ -27,6 +27,7 @@ Sürümler GitHub'daki "Sürümü imzala ve yayınla" iş akışıyla imzalanır
 ## 4.5
 - **Sabah alarmı ezan saatinde:** Hanefi mezhebine göre güneş doğmadan 60 dk önce (30-90 dk ayarlanır), varsayılan açık; güncelleyenlerde de böyle gelir. İstenirse "İmsakta". Ramazan'da kendiliğinden imsakta; hiçbir zaman imsaktan önce çalmaz. "Vakitten önce" hatırlatması seçilen saate göre kayar. Namaz ekranı, bildirim ve durum kartı ezan saatini ve imsakı ayrı yazar.
 - **Ayarlar baştan düzenlendi** (alt menüde "Ben" yerine "Ayarlar"): tüm ayar ve hatırlatmalar tek sayfada, üstte hep görünen büyük sekmelerde. Düğmeler en az 56 dp, satırın tamamına dokunulur, sayılar büyük − / + ile değişir; az kullanılanlar "Gelişmiş" altında. İzin eksikse Bildirim sekmesinde kırmızı ünlem ve her sekmede "Düzeltmek için buraya dokun".
+- **Alarm daha sağlam:** vakte saniyeler kala yeniden kurulan alarm artık düşmez; telefon kapalıyken ya da saat değişince kaçan namaz ve ilaç alarmı 30 dk içinde telafi edilir; telefon yeniden başlayıp ekran kilidi açılmamışken de namaz alarmı çalar.
 - **Regl ayarları yalnız Döngü sekmesinde**, sekme yalnız döngü takibi açıkken görünür. Kadın kullanıcı döngü takibini ilk kurulumda ya da Ayarlar > Kişisel'den kapatabilir.
 
 ## 4.4
